@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>澜语手记 · 翻页书</title>
+  <meta name="description" content="一本可以翻页的淡蓝治愈系手记，收录关于晨光、花事、海与星的温柔文字。">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/book.css">
+</head>
+<body class="book-body">
+
+  <!-- 自定义光标 -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- 柔和光效背景 -->
+  <div class="aurora aurora-1"></div>
+  <div class="aurora aurora-2"></div>
+  <div class="aurora aurora-3"></div>
+
+  <!-- 顶部栏 -->
+  <header class="book-header">
+    <a href="index.html" class="book-back"><span>←</span> 返回主页</a>
+    <div class="book-brand">澜语手记 <span class="brand-dot">·</span> <em>A Gentle Little Book</em></div>
+    <div class="book-header-gap"></div>
+  </header>
+
+  <main class="book-main">
+    <div class="stage-caption">
+      <span class="caption-line"></span>
+      <span>翻开一页，收集一点温柔</span>
+      <span class="caption-line"></span>
+    </div>
+
+    <div class="book-stage">
+      <button class="turn-btn turn-prev" id="turnPrev" type="button" aria-label="上一页"><span>‹</span></button>
+
+      <div class="book" id="book">
+        <div class="book-edge"></div>
+        <div class="book-page page-left" id="pageLeft"></div>
+        <div class="book-page page-right" id="pageRight"></div>
+        <div class="flipper" id="flipper">
+          <div class="flipper-face flipper-front" id="flipFront"></div>
+          <div class="flipper-face flipper-back" id="flipBack"></div>
+        </div>
+        <div class="book-spine"></div>
+      </div>
+
+      <button class="turn-btn turn-next" id="turnNext" type="button" aria-label="下一页"><span>›</span></button>
+    </div>
+
+    <div class="book-toolbar">
+      <div class="read-progress">
+        <span>阅读进度</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <span id="pageCounter">第 1 / 8 页</span>
+      </div>
+      <p class="book-tip">点击书页 / 左右拖动 / 键盘 <kbd>←</kbd> <kbd>→</kbd> 均可翻页 ·
+        <button class="auto-turn" id="autoTurn" type="button">自动翻阅</button>
+      </p>
+    </div>
+  </main>
+
+  <script src="js/book.js"></script>
+</body>
+</html>

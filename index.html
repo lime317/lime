@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>澜语 · 个人网站</title>
+  <meta name="description" content="一个淡蓝治愈系的个人空间，记录生活、热爱与灵感。">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body>
+
+  <!-- 自定义光标 -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- 柔和光效背景 -->
+  <div class="aurora aurora-1"></div>
+  <div class="aurora aurora-2"></div>
+  <div class="aurora aurora-3"></div>
+
+  <!-- 导航栏 -->
+  <nav class="navbar" id="navbar">
+    <a href="#home" class="logo">
+      <span class="logo-mark">澜</span>
+      <span>澜语</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#home">首页</a>
+      <a href="#about">关于</a>
+      <a href="#works">热爱</a>
+      <a href="#gallery">画廊</a>
+      <a href="#notes">手记</a>
+      <a href="#archive">档案</a>
+      <a href="book.html" class="nav-book" title="翻开一本治愈系手记书">📖 手记书</a>
+      <button class="btn-write-nav js-write-trigger" type="button">✎ 写文章</button>
+      <a href="#contact" class="btn-nav">联系我</a>
+    </div>
+    <button class="menu-toggle" id="menuToggle">☰</button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-greeting"><span class="dot"></span> 你好，欢迎来到我的小宇宙</div>
+        <h1 class="hero-title">在温柔的时光里<br><span class="accent">收集人间烟火</span></h1>
+        <p class="hero-sub">我是澜语，一个热爱生活、喜欢用文字与画面记录美好的创作者。愿这里的每一寸淡蓝，都能让你感到片刻的宁静与治愈。</p>
+        <div class="hero-buttons">
+          <a href="#about" class="btn btn-primary">认识我 <span>→</span></a>
+          <a href="#works" class="btn btn-ghost">看看我的热爱 <span>✦</span></a>
+        </div>
+        <div class="hero-social">
+          <a href="#contact" title="邮箱">✉</a>
+          <a href="#contact" title="微信">微</a>
+          <a href="#contact" title="小红书">书</a>
+          <a href="#contact" title="知乎">知</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-drag-hint" id="heroDragHint">✋ 拖我走走</div>
+        <div class="hero-image-wrap" id="heroBlob" title="按住拖动，我可以任意移动；双击归位">
+          <img src="assets/images/hero-cloud.webp" alt="淡蓝水彩云朵与花枝" draggable="false">
+        </div>
+        <div class="hero-badge">
+          <div class="num">100%</div>
+          <div class="label">热爱生活</div>
+        </div>
+        <span class="hero-star" style="top: 8%; left: 6%;">✦</span>
+        <span class="hero-star" style="bottom: 12%; right: 4%; animation-delay: 1.2s;">✧</span>
+        <div class="float-deco" style="width: 26px; height: 26px; top: -20px; right: 20%; animation-delay: 0.5s;"></div>
+        <div class="float-deco" style="width: 18px; height: 18px; bottom: -10px; left: 15%; animation-delay: 2s;"></div>
+      </div>
+    </div>
+    <a href="book.html" class="book-entry" title="翻开我的治愈系手记">
+      <span class="book-entry-icon">📖</span>
+      <span class="book-entry-text">
+        <strong>翻开我的手记</strong>
+        <small>一本治愈系小书 · 点击阅读</small>
+      </span>
+      <span class="book-entry-arrow">→</span>
+    </a>
+    <div class="scroll-hint"><span>SCROLL</span><span class="line"></span></div>
+  </section>
+
+  <!-- 关于我 -->
+  <section class="section about" id="about">
+    <div class="container">
+      <div class="section-tag reveal">About Me</div>
+      <h2 class="section-title reveal">关于<span>我</span></h2>
+      <div class="about-inner">
+        <div class="about-image-wrap reveal">
+          <img src="assets/images/avatar.webp" alt="个人头像插画">
+        </div>
+        <div class="about-text reveal">
+          <p>你好呀，我是 <strong>澜语</strong>。一个相信「慢下来，才能看见美好」的人。喜欢在清晨的光里读书，在傍晚的风里散步，把平凡日子过成喜欢的模样。</p>
+          <p>我热衷于 <strong>文字创作</strong>、<strong>摄影</strong> 与 <strong>设计美学</strong>，也喜欢研究各种温柔治愈的小事物。这个网站，就是我为自己搭建的一处安静角落。</p>
+          <p>希望我的分享，能给你带来一点点温暖与力量。</p>
+          <div class="about-stats">
+            <div class="stat"><div class="num" id="statPosts">128</div><div class="label">篇手记</div></div>
+            <div class="stat"><div class="num">3.6k</div><div class="label">位读者</div></div>
+            <div class="stat"><div class="num">24</div><div class="label">个热爱</div></div>
+          </div>
+          <div class="skill-tags">
+            <button class="skill-tag js-tag" type="button" data-tag="writing" title="点击查看写作内容">✍️ 写作</button>
+            <button class="skill-tag js-tag" type="button" data-tag="photo" title="点击查看摄影内容">📷 摄影</button>
+            <button class="skill-tag js-tag" type="button" data-tag="design" title="点击查看设计内容">🎨 设计</button>
+            <button class="skill-tag js-tag" type="button" data-tag="life" title="点击查看生活美学内容">🌿 生活美学</button>
+            <button class="skill-tag js-tag" type="button" data-tag="coffee" title="点击查看咖啡内容">☕ 咖啡</button>
+            <button class="skill-tag js-tag" type="button" data-tag="reading" title="点击查看阅读内容">📚 阅读</button>
+          </div>
+          <p class="skill-tip">↑ 点击标签，翻开属于它的小世界 ✦</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 热爱/作品 -->
+  <section class="section" id="works">
+    <div class="container">
+      <div class="section-tag reveal">My Passions</div>
+      <h2 class="section-title reveal">我的<span>热爱</span></h2>
+      <p class="section-desc reveal">那些让生活闪闪发光的小事，值得被认真记录与分享。</p>
+      <div class="cards-grid">
+        <div class="card reveal">
+          <div class="card-img"><img src="assets/images/card-reading.webp" alt="阅读角落"></div>
+          <div class="card-body">
+            <div class="card-icon">📖</div>
+            <h3 class="card-title">阅读与书写</h3>
+            <p class="card-desc">在书页间旅行，把读到的感动写进文字里，让思想有处安放。</p>
+            <a href="#notes" class="card-link">了解更多 →</a>
+          </div>
+        </div>
+        <div class="card reveal">
+          <div class="card-img"><img src="assets/images/card-flowers.webp" alt="花艺插画"></div>
+          <div class="card-body">
+            <div class="card-icon">🌸</div>
+            <h3 class="card-title">花艺与生活</h3>
+            <p class="card-desc">用一束花、一盏茶，把日常过成诗。相信美，藏在细节里。</p>
+            <a href="#gallery" class="card-link">了解更多 →</a>
+          </div>
+        </div>
+        <div class="card reveal">
+          <div class="card-img"><img src="assets/images/card-sea.webp" alt="海边风景"></div>
+          <div class="card-body">
+            <div class="card-icon">🌊</div>
+            <h3 class="card-title">旅行与远方</h3>
+            <p class="card-desc">去看海、去看云、去看不同的天空。世界很大，慢慢走。</p>
+            <a href="#gallery" class="card-link">了解更多 →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 画廊 -->
+  <section class="section gallery" id="gallery">
+    <div class="container">
+      <div class="section-tag reveal">Gallery</div>
+      <h2 class="section-title reveal">光影<span>画廊</span></h2>
+      <p class="section-desc reveal">一些收藏的温柔瞬间，愿你也能在这里找到片刻宁静。</p>
+      <div class="gallery-grid">
+        <div class="gallery-item reveal js-gallery" data-index="0"><img src="assets/images/hero-cloud.webp" alt="云端"><span class="gallery-caption">云端的梦</span><span class="gallery-zoom">🔍 点击放大</span></div>
+        <div class="gallery-item reveal js-gallery" data-index="1"><img src="assets/images/card-flowers.webp" alt="花事"><span class="gallery-caption">花事安然</span><span class="gallery-zoom">🔍 点击放大</span></div>
+        <div class="gallery-item reveal js-gallery" data-index="2"><img src="assets/images/card-reading.webp" alt="晨读"><span class="gallery-caption">晨光与书</span><span class="gallery-zoom">🔍 点击放大</span></div>
+        <div class="gallery-item reveal js-gallery" data-index="3"><img src="assets/images/card-sea.webp" alt="海"><span class="gallery-caption">海的方向</span><span class="gallery-zoom">🔍 点击放大</span></div>
+        <div class="gallery-item reveal js-gallery" data-index="4"><img src="assets/images/banner-bubbles.webp" alt="泡泡"><span class="gallery-caption">泡泡与星</span><span class="gallery-zoom">🔍 点击放大</span></div>
+        <div class="gallery-item reveal js-gallery" data-index="5"><img src="assets/images/avatar.webp" alt="插画"><span class="gallery-caption">画里的自己</span><span class="gallery-zoom">🔍 点击放大</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 手记 -->
+  <section class="section" id="notes">
+    <div class="container">
+      <div class="section-tag reveal">Journal</div>
+      <h2 class="section-title reveal">生活<span>手记</span></h2>
+      <p class="section-desc reveal">写下所见、所思、所感，让每一个平凡的日子都有迹可循。点击任意一篇，展开阅读全文。</p>
+      <div class="notes-toolbar reveal">
+        <button class="btn-write-note js-write-trigger" type="button">✎ 写一篇新手记</button>
+        <span class="notes-tip">无需登录，点开就能写 · 文章会自动保存</span>
+      </div>
+      <div class="notes-list" id="notesList">
+        <div class="notes-loading">正在加载手记…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 记忆档案 -->
+  <section class="section archive" id="archive">
+    <div class="container">
+      <div class="section-tag reveal">Memory Archive</div>
+      <h2 class="section-title reveal">我的个人<span>记忆档案</span></h2>
+      <p class="section-desc reveal">照片、文字、项目与热爱，都按时归档。点开文件夹，翻看时光的褶皱。</p>
+
+      <!-- 胶片条纹装饰 -->
+      <div class="film-strip reveal" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="archive-layout">
+        <!-- 左侧工作台 -->
+        <aside class="desk-panel reveal">
+          <div class="desk-header"><span class="desk-dot"></span> 工作台 <span class="desk-close">×</span></div>
+          <div class="desk-stats">
+            <div class="desk-stat"><span class="ds-label">连接</span><span class="ds-num">0 <small>天</small></span></div>
+            <div class="desk-stat"><span class="ds-label">记录</span><span class="ds-num" id="deskPostCount">14 <small>篇</small></span></div>
+            <div class="desk-stat"><span class="ds-label">照片</span><span class="ds-num">10 <small>张</small></span></div>
+            <div class="desk-stat"><span class="ds-label">作品</span><span class="ds-num">1 <small>个</small></span></div>
+          </div>
+          <div class="desk-divider"></div>
+          <p class="desk-hint">点击右侧文件夹<br>开启一段回忆 ✦</p>
+          <div class="desk-stickers">
+            <span class="sticker s1"></span><span class="sticker s2"></span><span class="sticker s3"></span>
+          </div>
+        </aside>
+
+        <!-- 中间文件夹 -->
+        <div class="folders-area reveal">
+          <div class="folders-row">
+            <!-- 文件夹 1 照片 -->
+            <div class="folder" data-folder="photo">
+              <div class="folder-tab">照片簿</div>
+              <div class="folder-body">
+                <div class="folder-face">
+                  <span class="folder-emoji">📷</span>
+                  <span class="folder-name">照片簿</span>
+                  <span class="folder-count">10 张</span>
+                </div>
+                <div class="folder-pages">
+                  <div class="mini-page"><img src="assets/images/card-sea.webp" alt="海"><span>海的方向</span></div>
+                  <div class="mini-page"><img src="assets/images/card-flowers.webp" alt="花"><span>花事安然</span></div>
+                  <div class="mini-page"><img src="assets/images/hero-cloud.webp" alt="云"><span>云端的梦</span></div>
+                </div>
+              </div>
+            </div>
+            <!-- 文件夹 2 文字 -->
+            <div class="folder" data-folder="notes">
+              <div class="folder-tab">文字录</div>
+              <div class="folder-body">
+                <div class="folder-face">
+                  <span class="folder-emoji">✍️</span>
+                  <span class="folder-name">文字录</span>
+                  <span class="folder-count" id="folderNotesCount">14 篇</span>
+                </div>
+                <div class="folder-pages" id="folderNotesPages">
+                  <div class="mini-page text-page"><span class="mp-title">傍晚的云</span><span class="mp-date">2026-11-06</span></div>
+                  <div class="mini-page text-page"><span class="mp-title">冬日温暖小事</span><span class="mp-date">2026-12-18</span></div>
+                  <div class="mini-page text-page"><span class="mp-title">去看海吧</span><span class="mp-date">2026-12-12</span></div>
+                </div>
+              </div>
+            </div>
+            <!-- 文件夹 3 项目 -->
+            <div class="folder" data-folder="project">
+              <div class="folder-tab">项目册</div>
+              <div class="folder-body">
+                <div class="folder-face">
+                  <span class="folder-emoji">💼</span>
+                  <span class="folder-name">项目册</span>
+                  <span class="folder-count">1 个</span>
+                </div>
+                <div class="folder-pages">
+                  <div class="mini-page text-page"><span class="mp-title">个人博客上线</span><span class="mp-date">2026-12-21</span></div>
+                  <div class="mini-page text-page"><span class="mp-title">项目第一个页面</span><span class="mp-date">2026-11-04</span></div>
+                </div>
+              </div>
+            </div>
+            <!-- 文件夹 4 热爱 -->
+            <div class="folder" data-folder="love">
+              <div class="folder-tab">热爱集</div>
+              <div class="folder-body">
+                <div class="folder-face">
+                  <span class="folder-emoji">🌿</span>
+                  <span class="folder-name">热爱集</span>
+                  <span class="folder-count">24 个</span>
+                </div>
+                <div class="folder-pages">
+                  <div class="mini-page text-page"><span class="mp-title">阅读与书写</span><span class="mp-date">日常</span></div>
+                  <div class="mini-page text-page"><span class="mp-title">花艺与生活</span><span class="mp-date">日常</span></div>
+                  <div class="mini-page text-page"><span class="mp-title">旅行与远方</span><span class="mp-date">日常</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="folder-hint" id="folderHint">↑ 点击任意文件夹，展开回忆</div>
+        </div>
+
+        <!-- 右侧时间索引 -->
+        <aside class="index-panel reveal">
+          <div class="index-header">时间索引 <span class="index-year">2026 ◇</span></div>
+          <div class="index-body">
+            <div class="index-month">
+              <span class="index-color c-photo"></span>
+              <div><strong>照片簿</strong><small>10 张回忆 · 按时归档</small></div>
+            </div>
+            <div class="index-month">
+              <span class="index-color c-notes"></span>
+              <div><strong>文字录</strong><small id="indexNotesSmall">14 篇手记 · 最近更新 12-21</small></div>
+            </div>
+            <div class="index-month">
+              <span class="index-color c-project"></span>
+              <div><strong>项目册</strong><small>1 个作品 · 持续打磨</small></div>
+            </div>
+            <div class="index-month">
+              <span class="index-color c-love"></span>
+              <div><strong>热爱集</strong><small>24 份热爱 · 闪闪发光</small></div>
+            </div>
+          </div>
+          <div class="index-tags">
+            <span>生活</span><span>学习</span><span>自我</span><span>成长</span><span>作品</span>
+          </div>
+          <button class="index-add" title="写文章" id="indexAdd">＋</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 联系 -->
+  <section class="section contact" id="contact">
+    <div class="container">
+      <div class="contact-box reveal">
+        <div class="section-tag" style="margin-left:auto;margin-right:auto;">Say Hello</div>
+        <h2 class="section-title">和我<span>聊聊</span>吧</h2>
+        <p class="section-desc">无论是想分享故事、交流想法，还是单纯打个招呼，我都在这里等你。</p>
+        <a href="mailto:hello@example.com" class="contact-email">✉ &nbsp; hello@example.com</a>
+        <div class="contact-social">
+          <a href="#" title="微信">微</a>
+          <a href="#" title="小红书">书</a>
+          <a href="#" title="微博">博</a>
+          <a href="#" title="GitHub">GH</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <p>© 2026 澜语 · 用 <span class="heart">♥</span> 与淡蓝色编织 · Powered by 治愈系代码</p>
+  </footer>
+
+  <!-- 文章详情弹窗 -->
+  <div class="modal" id="articleModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="articleModal"></div>
+    <div class="modal-card article-modal-card">
+      <button class="modal-close" data-close="articleModal" title="关闭">×</button>
+      <div class="article-modal-body" id="articleModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 标签内容弹窗（写作/摄影/设计/生活美学/咖啡/阅读） -->
+  <div class="modal" id="tagModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="tagModal"></div>
+    <div class="modal-card tag-modal-card">
+      <button class="modal-close" data-close="tagModal" title="关闭">×</button>
+      <div class="tag-modal-head" id="tagModalHead"></div>
+      <div class="tag-article-list" id="tagArticleList"></div>
+    </div>
+  </div>
+
+  <!-- 画廊灯箱（点击放大 + 蓝色特效） -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lb-backdrop" data-lb-close></div>
+    <div class="lb-particles" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <button class="lb-close" data-lb-close title="关闭">×</button>
+    <div class="lb-counter" id="lbCounter">01 / 06</div>
+    <button class="lb-nav lb-prev" id="lbPrev" title="上一张">‹</button>
+    <figure class="lb-figure">
+      <div class="lb-glow"></div>
+      <img id="lbImage" src="" alt="">
+      <figcaption class="lb-caption" id="lbCaption">云端的梦</figcaption>
+    </figure>
+    <button class="lb-nav lb-next" id="lbNext" title="下一张">›</button>
+    <div class="lb-dots" id="lbDots"></div>
+    <div class="lb-hint">← → 切换 · Esc 关闭</div>
+  </div>
+
+  <!-- 创作弹窗 -->
+  <div class="modal" id="writeModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="writeModal"></div>
+    <div class="modal-card write-modal-card">
+      <button class="modal-close" data-close="writeModal" title="关闭">×</button>
+
+      <!-- 编辑器：无需登录，打开即可写 -->
+      <div class="write-editor" id="writeEditor">
+        <div class="editor-head">
+          <div>
+            <div class="section-tag">New Journal</div>
+            <h2 class="write-title">写一篇新手记</h2>
+          </div>
+          <span class="editor-user">✦ 自由创作</span>
+        </div>
+        <p class="editor-storage" id="editorStorage">无需登录，写完点发布即可 ✦</p>
+        <div class="editor-form">
+          <label>标题</label>
+          <input type="text" id="postTitle" placeholder="给这篇文章起个名字">
+          <label>摘要</label>
+          <input type="text" id="postSummary" placeholder="一句话简介（可选）">
+          <label>正文</label>
+          <textarea id="postContent" rows="8" placeholder="写下你的所见、所思、所感…用空行分段。"></textarea>
+          <label>配图（可多选，自动压缩后保存到文章）</label>
+          <input type="file" id="postPhotos" accept="image/*" multiple>
+          <div class="photo-preview" id="photoPreview"></div>
+          <div class="editor-actions">
+            <button class="btn-publish" id="btnPublish" type="button">发布文章</button>
+          </div>
+          <p class="editor-msg" id="editorMsg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/blog.js"></script>
+  <script src="js/tags.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/drag.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
