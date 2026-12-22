@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>片刻 · 数字日历 | 澜语</title>
+  <meta name="description" content="《Pause · 片刻》数字日历：用一枚手绘涂鸦，给某一天独一无二的视觉期待。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23a8d8ea'/%3E%3Ccircle cx='24' cy='36' r='11' fill='%23fdfcf8'/%3E%3Ccircle cx='37' cy='30' r='14' fill='%23fdfcf8'/%3E%3Ccircle cx='47' cy='38' r='9' fill='%23fdfcf8'/%3E%3Crect x='16' y='38' width='38' height='10' rx='5' fill='%23fdfcf8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/pause.css">
+</head>
+<body class="pause-body">
+
+  <!-- 自定义光标 -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- 柔和光效背景 -->
+  <div class="aurora aurora-1"></div>
+  <div class="aurora aurora-2"></div>
+  <div class="aurora aurora-3"></div>
+  <div class="pause-bubbles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- 导航栏 -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">澜</span>
+      <span>澜语</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html#home">首页</a>
+      <a href="index.html#archive">档案</a>
+      <a href="book.html" class="nav-book" title="翻开一本治愈系手记书">📖 手记书</a>
+      <a href="pause.html" class="nav-book nav-current" title="给日子留一点呼吸感">🗓 片刻</a>
+      <a href="index.html" class="btn-nav">返回主页</a>
+    </div>
+    <button class="menu-toggle" id="menuToggle">☰</button>
+  </nav>
+
+  <main class="pause-main">
+    <header class="pause-head">
+      <div class="section-tag">Pause · 片刻</div>
+      <h1>给日子，<span class="accent">留一点呼吸感</span></h1>
+      <p>时间不该只是密密麻麻的 Todolist。选一天、挑一枚涂鸦、写一句想说的话，<br class="pc-only">从「感知时间」到「回味片刻」，在忙碌的缝隙里按下暂停键。</p>
+      <button class="pause-btn" id="btnPause" type="button"><span class="pause-btn-icon">⏸</span> 按下暂停键，呼吸一下</button>
+    </header>
+
+    <div class="pause-layout">
+      <!-- 数字日历 -->
+      <section class="cal-card" aria-label="片刻数字日历">
+        <div class="cal-head">
+          <button class="cal-arrow" id="calPrev" type="button" title="上个月（←）">‹</button>
+          <div class="cal-title">
+            <span class="cal-year" id="calYear">2026</span>
+            <strong id="calMonth">12 月</strong>
+            <small id="calHint">轻轻点一天，留下一个片刻</small>
+          </div>
+          <button class="cal-arrow" id="calNext" type="button" title="下个月（→）">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-foot">
+          <span id="calCount">本月 0 个片刻</span>
+          <span class="cal-foot-hint">✦ 3 步内完成标记 · 无负担记录</span>
+        </div>
+      </section>
+
+      <!-- 右侧：有温度的提醒 & 最近的片刻 -->
+      <aside class="pause-side">
+        <div class="side-card">
+          <div class="side-head"><h3>有温度的提醒</h3><span>节气 · 节日</span></div>
+          <div class="festival-list" id="festivalList"></div>
+        </div>
+        <div class="side-card">
+          <div class="side-head"><h3>最近的片刻</h3><span id="recentCount">0 枚</span></div>
+          <div class="recent-list" id="recentList"></div>
+        </div>
+        <div class="side-quote">
+          <span class="quote-mark">“</span>
+          <p>希望这个小日历，能像它的名字一样，<br>帮你在忙碌的缝隙里 pause 一下～</p>
+          <small>— 写给每一个认真过日子的人</small>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="pause-footer">
+      <span>© 2026 澜语 · Pause 片刻</span>
+      <a href="index.html">← 回到我的小宇宙</a>
+    </footer>
+  </main>
+
+  <!-- 节气 / 节日内容弹层 -->
+  <div class="festival-modal" id="festivalModal" aria-hidden="true">
+    <div class="festival-modal-card" role="dialog" aria-modal="true" aria-labelledby="festivalTitle">
+      <button class="mark-close" id="festivalClose" type="button" title="关闭">×</button>
+      <div class="festival-modal-tag" id="festivalTag"></div>
+      <h2 id="festivalTitle"></h2>
+      <p class="festival-modal-lead" id="festivalLead"></p>
+      <div class="festival-article collapsed" id="festivalArticle"></div>
+      <button class="festival-expand" id="festivalExpand" type="button">展开全文 ↓</button>
+    </div>
+  </div>
+
+  <!-- 标记面板：3 步内完成标记 -->
+  <div class="mark-panel" id="markPanel" aria-hidden="true">
+    <div class="mark-card" role="dialog" aria-modal="true" aria-labelledby="markTitle">
+      <button class="mark-close" id="markClose" type="button" title="关闭">×</button>
+      <div class="mark-step">① 选一天　② 挑涂鸦　③ 写一句（可选）</div>
+      <h2 id="markTitle">12 月 21 日</h2>
+      <p class="mark-sub" id="markFestival">给这天一个独一无二的视觉期待 ✦</p>
+      <div class="doodle-grid" id="doodleGrid"></div>
+      <input class="mark-note" id="markNote" type="text" maxlength="40" placeholder="写一句此刻想说的话…（可以不写）">
+      <div class="mark-actions">
+        <button class="mark-clear" id="markClear" type="button">清除标记</button>
+        <button class="mark-save" id="markSave" type="button">留下这个片刻 ✦</button>
+      </div>
+      <p class="mark-msg" id="markMsg"></p>
+    </div>
+  </div>
+
+  <!-- 暂停呼吸特效 -->
+  <div class="pause-overlay" id="pauseOverlay" aria-hidden="true">
+    <button class="pause-exit" id="pauseExit" type="button">继续 →</button>
+    <div class="breath-wrap">
+      <div class="breath-ring ring-a"></div>
+      <div class="breath-ring ring-b"></div>
+      <div class="breath-core"><span>⏸</span></div>
+    </div>
+    <div class="breath-text" id="breathText">吸气…</div>
+    <p class="breath-sub">跟着光晕慢慢呼吸，什么都不用做。<br>片刻之后，日子会照样温柔地继续。</p>
+    <div class="breath-dots" id="breathDots"><span></span><span></span><span></span></div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/pause.js"></script>
+</body>
+</html>
