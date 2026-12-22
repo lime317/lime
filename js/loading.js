@@ -17,7 +17,10 @@
 
   function revealSite() {
     document.body.classList.add('loaded');
+    window.__LANYU_SITE_READY = true;
     try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
+    // 首页已就绪：通知音乐播放器开始自动播放（划燃动作本身已是一次用户交互）
+    try { document.dispatchEvent(new CustomEvent('lanyu:site-ready')); } catch (e) {}
   }
 
   // 会话内已播放过：直接跳过，避免刷新重复等待（?loading=1 可强制重播）

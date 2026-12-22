@@ -1,5 +1,7 @@
 /* ==========================================================
    Hero 圆球音乐播放器
+   内置曲目《特别的人》为站点资源（audio/special-person.mp3），
+   随站点一同发布、固定在播放列表首位且不可删除，进入首页自动播放。
    音频直链存 localStorage；本地音频文件本体存 IndexedDB（Blob）
    刷新 / 重新打开网页后自动恢复，不再丢失
    ========================================================== */
@@ -8,10 +10,17 @@
   const STORE_KEY = 'lanyu_music_tracks_v1';
   const DB_NAME = 'lanyu_music_db_v1';
   const DB_STORE = 'files';
-  const PRESET = { name: '特别的人', artist: '方大同', url: '', preset: true };
+  // 内置曲目：站点自带音源，不依赖用户手动添加，也不写入 localStorage 的临时地址
+  const BUILTIN = {
+    id: 'builtin_special_person',
+    name: '特别的人',
+    artist: '方大同',
+    url: 'audio/special-person.mp3',
+    builtin: true
+  };
   const blob = document.getElementById('heroBlob');
   const audio = new Audio();
-  audio.preload = 'metadata';
+  audio.preload = 'auto'; // Loading 期间就开始缓冲内置曲目，进入首页即可出声
   audio.volume = 0.7;
 
   let tracks = loadTracks();
@@ -74,22 +83,25 @@
   }
 
   /* ---------- 曲目元数据（localStorage） ---------- */
+  // 内置曲目永远在首位：兼容旧版「待补充音源」的预置项，并去重
+  function ensureBuiltin(list) {
+    const rest = (Array.isArray(list) ? list : [])
+      .filter(t => t && !(t.builtin || t.id === BUILTIN.id || t.preset))
+      .map(t => ({ ...t, id: t.id || makeId() }))
+      .filter(t => t.url || t.local);
+    return [{ ...BUILTIN }, ...rest];
+  }
   function loadTracks() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw === null) return [{ ...PRESET }];
-      const list = JSON.parse(raw) || [];
-      if (!Array.isArray(list)) return [{ ...PRESET }];
-      return list.map(t => ({
-        ...t,
-        id: t.id || makeId() // 兼容旧数据：补上稳定 id
-      })).filter(t => t && (t.url || t.preset || t.local));
-    } catch (e) { return [{ ...PRESET }]; }
+      if (raw === null) return [{ ...BUILTIN }];
+      return ensureBuiltin(JSON.parse(raw) || []);
+    } catch (e) { return [{ ...BUILTIN }]; }
   }
   function persist() {
     try {
       const meta = tracks
-        .filter(t => !t.session)   // 无法持久化的临时文件不写入
+        .filter(t => !t.session && !t.builtin) // 内置曲目是站点资源，无需落盘
         .map(t => {
           if (t.local) {
             const { url, ...rest } = t; // blob: 地址不落盘，刷新后由 IndexedDB 重建
@@ -152,8 +164,11 @@
       return;
     }
     audio.src = t.url;
+    audio.dataset.trackUrl = t.url;
     $('playerTitle').textContent = t.name || '未命名歌曲';
-    $('playerArtist').textContent = t.artist ? `${t.artist}${t.local ? ' · 已存本机' : ''}` : (t.local ? '本机音频 · 已存本机' : '点击球心播放');
+    $('playerArtist').textContent = t.builtin
+      ? `${t.artist || '未知歌手'} · 站点内置 ✦`
+      : (t.artist ? `${t.artist}${t.local ? ' · 已存本机' : ''}` : (t.local ? '本机音频 · 已存本机' : '点击球心播放'));
     setProgress(0);
     $('playerTime').textContent = `00:00 / ${fmt(t.duration || 0)}`;
     if (autoplay) play();
@@ -171,13 +186,13 @@
     if (!t.url) {
       if (t.local && t.missing) setMsg('这首本机音频已丢失（可能清理过浏览器数据），请重新选择文件 ✦');
       else if (t.local) setMsg('正在读取本机音频，稍等一下 ✦');
-      else setMsg('《特别的人》还没有音源。请选本地音频文件或粘贴合法音频直链 ✦');
+      else setMsg('这首还没有音源。请选本地音频文件或粘贴合法音频直链 ✦');
       $('musicName').value = t.name;
       $('musicArtist').value = t.artist;
       openModal();
       return;
     }
-    if (audio.src !== t.url) loadCurrent(false);
+    if (audio.dataset.trackUrl !== t.url) loadCurrent(false);
     const p = audio.play();
     if (p && p.catch) p.then(() => setPlaying(true)).catch(() => setMsg('浏览器拦下了自动播放，请再点一次播放 ✦'));
     else setPlaying(true);
@@ -279,17 +294,18 @@
     }
     $('musicList').innerHTML = tracks.map((t, i) => {
       let note = '';
-      if (t.local && t.missing) note = ' · 音频已丢失';
+      if (t.builtin) note = ' · 站点内置，进入首页自动播放';
+      else if (t.local && t.missing) note = ' · 音频已丢失';
       else if (t.local && !t.url) note = ' · 读取中';
       else if (!t.url) note = ' · 待补充音源';
       return `
-      <div class="music-item${i === current ? ' current' : ''}">
+      <div class="music-item${i === current ? ' current' : ''}${t.builtin ? ' builtin' : ''}">
         <div class="music-item-main">
-          <strong>${escapeHtml(t.name || '未命名歌曲')}${t.local ? ' · 本地' : ''}</strong>
+          <strong>${escapeHtml(t.name || '未命名歌曲')}${t.local ? ' · 本地' : ''}${t.builtin ? ' ✦' : ''}</strong>
           <small>${escapeHtml(t.artist || '未知歌手')}${note}</small>
         </div>
         <button type="button" data-act="play" data-i="${i}">${i === current && playing ? '暂停' : '播放'}</button>
-        <button type="button" data-act="remove" data-i="${i}">删除</button>
+        ${t.builtin ? '' : `<button type="button" data-act="remove" data-i="${i}">删除</button>`}
       </div>`;
     }).join('');
     $('musicList').querySelectorAll('button').forEach(btn => {
@@ -299,6 +315,7 @@
           if (current === i) toggle();
           else { current = i; loadCurrent(true); }
         } else {
+          if (tracks[i] && tracks[i].builtin) { setMsg('这首是站点内置曲目，不能删除 ✦'); return; }
           const wasPlaying = playing && current === i;
           const removed = tracks.splice(i, 1)[0];
           if (removed) {
@@ -401,8 +418,45 @@
     if (!playing && current >= 0 && tracks[current] && tracks[current].local) loadCurrent(false);
   }
 
+  /* ---------- 进入首页自动播放内置曲目 ----------
+     Loading 的「拖动火柴划燃」已是用户交互，多数浏览器允许此时出声；
+     若仍被自动播放策略拦下，则在用户首次点击/按键时补播。 */
+  let autoArmed = false;
+  function tryAutoPlay() {
+    if (autoArmed || playing) return;
+    autoArmed = true;
+    const bi = tracks.findIndex(t => t.builtin);
+    if (bi < 0) return;
+    if (current !== bi) { current = bi; loadCurrent(false); }
+    if (audio.dataset.trackUrl !== tracks[current].url) loadCurrent(false);
+    const p = audio.play();
+    if (p && p.then) p.then(() => setPlaying(true)).catch(waitForGesture);
+    else setPlaying(true);
+  }
+  function waitForGesture() {
+    $('playerArtist').textContent = '点一下页面，音乐就开始啦 ✦';
+    const events = ['pointerdown', 'click', 'keydown', 'touchend'];
+    let done = false;
+    function onGesture() {
+      if (done) return;
+      done = true;
+      events.forEach(ev => window.removeEventListener(ev, onGesture, true));
+      play();
+    }
+    events.forEach(ev => window.addEventListener(ev, onGesture, { capture: true, passive: true }));
+  }
+  function armAutoPlay() {
+    const start = () => setTimeout(tryAutoPlay, 120);
+    if (window.__LANYU_SITE_READY || document.body.classList.contains('loaded')) {
+      requestAnimationFrame(start);
+    } else {
+      document.addEventListener('lanyu:site-ready', start, { once: true });
+    }
+  }
+
   loadCurrent(false);
   renderList();
   hydrateLocal();
-  console.log('Hero 音乐播放器已加载（本机音频持久化已启用）✦');
+  armAutoPlay();
+  console.log('Hero 音乐播放器已加载（内置《特别的人》+ 本机音频持久化）✦');
 })();

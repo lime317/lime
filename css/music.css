@@ -171,6 +171,8 @@
   background: rgba(168,216,234,0.12); font-size: 0.8rem;
 }
 .music-item.current { background: rgba(168,216,234,0.32); border: 1px solid rgba(108,180,238,0.4); }
+.music-item.builtin { background: rgba(168,216,234,0.14); border: 1px solid rgba(168,216,234,0.6); }
+.music-item.builtin strong { color: var(--blue-deep); }
 .music-item .music-item-main { flex: 1; min-width: 0; }
 .music-item strong { display: block; color: var(--text-dark); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .music-item small { display: block; color: var(--text-mute); font-size: 0.68rem; }
