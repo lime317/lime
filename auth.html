@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>游客小站 · 澜语</title>
+  <meta name="description" content="澜语的游客注册与登录，给淡蓝小宇宙留一个名字。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23a8d8ea'/%3E%3Ccircle cx='24' cy='36' r='11' fill='%23fdfcf8'/%3E%3Ccircle cx='37' cy='30' r='14' fill='%23fdfcf8'/%3E%3Ccircle cx='47' cy='38' r='9' fill='%23fdfcf8'/%3E%3Crect x='16' y='38' width='38' height='10' rx='5' fill='%23fdfcf8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/auth.css?v=1">
+</head>
+<body class="auth-body">
+
+  <!-- 背景装饰：淡蓝波浪、涟漪与漂浮光点 -->
+  <div class="auth-bg" aria-hidden="true">
+    <div class="auth-wave aw1"></div>
+    <div class="auth-wave aw2"></div>
+    <div class="auth-ring ar1"></div>
+    <div class="auth-ring ar2"></div>
+    <div class="auth-ring ar3"></div>
+    <span class="auth-mote m1"></span><span class="auth-mote m2"></span>
+    <span class="auth-mote m3"></span><span class="auth-mote m4"></span>
+    <span class="auth-mote m5"></span><span class="auth-mote m6"></span>
+  </div>
+
+  <header class="auth-header">
+    <a href="index.html" class="auth-logo"><span class="auth-logo-mark">澜</span> 澜语</a>
+    <div class="auth-header-links">
+      <a href="index.html?loading=1">🕯 重新点亮</a>
+      <a href="index.html" class="auth-header-home">← 返回主页</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <!-- 左侧插画与文案 -->
+    <section class="auth-art">
+      <div class="auth-art-halo"></div>
+      <img class="auth-art-cloud" src="assets/images/hero-cloud.webp" alt="淡蓝水彩云朵与花枝" draggable="false">
+      <div class="auth-art-copy">
+        <div class="auth-art-tag">A Gentle Little Universe</div>
+        <h2>给日子留一点<br><em>淡蓝的呼吸感</em></h2>
+        <p>写下手记、收藏音乐、翻开一本小书。<br>这里不需要匆忙，慢慢来就好 ✦</p>
+        <div class="auth-art-tags"><span>☁ 云朵</span><span>♪ 音乐</span><span>📖 手记</span><span>🗓 片刻</span></div>
+      </div>
+    </section>
+
+    <!-- 右侧登录 / 注册卡片 -->
+    <section class="auth-panel">
+      <div class="auth-card" id="authCard">
+        <div class="auth-tag">Guest Corner · 游客小站</div>
+        <h1>欢迎来到澜语</h1>
+        <p class="auth-sub">留一个名字，或者就这样随便逛逛 ✦</p>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" data-tab="login" class="active" role="tab" aria-selected="true">登录</button>
+          <button type="button" data-tab="register" role="tab" aria-selected="false">注册</button>
+        </div>
+
+        <form id="authForm" novalidate>
+          <div class="auth-field">
+            <label for="authName">昵称</label>
+            <input id="authName" type="text" autocomplete="username" placeholder="给自己起个温柔的名字" maxlength="16">
+          </div>
+          <div class="auth-field">
+            <label for="authPwd">密码</label>
+            <input id="authPwd" type="password" autocomplete="current-password" placeholder="至少 6 位" maxlength="64">
+          </div>
+          <div class="auth-field" id="fieldConfirm" hidden>
+            <label for="authConfirm">确认密码</label>
+            <input id="authConfirm" type="password" autocomplete="new-password" placeholder="再输入一次" maxlength="64">
+          </div>
+          <div class="auth-field" id="fieldSign" hidden>
+            <label for="authSign">一句话签名（选填）</label>
+            <input id="authSign" type="text" placeholder="今天也想慢慢生活" maxlength="40">
+          </div>
+          <button class="auth-submit" id="authSubmit" type="submit">登录 ✦</button>
+          <p class="auth-msg" id="authMsg" role="status"></p>
+        </form>
+
+        <div class="auth-divider"><span>✦</span></div>
+        <p class="auth-note">完成注册或登录后，才会为你点亮主页的那盏蜡烛<br>账号只保存在这台设备的浏览器里，不会上传到服务器 ✦</p>
+      </div>
+
+      <!-- 登录成功态 -->
+      <div class="auth-welcome" id="authWelcome" hidden>
+        <div class="auth-avatar" id="authAvatar">澜</div>
+        <div class="auth-tag">Welcome Back · 欢迎回来</div>
+        <h1 id="welcomeName">你好呀</h1>
+        <p class="auth-welcome-sign" id="welcomeSign">今天也要慢慢生活 ✦</p>
+        <div class="auth-welcome-btns">
+          <a href="index.html" class="auth-submit">进入小宇宙 ✦</a>
+          <button type="button" class="auth-ghost" id="authLogout">退出登录</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/guest.js?v=1"></script>
+  <script src="js/auth.js?v=2"></script>
+</body>
+</html>

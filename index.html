@@ -9,12 +9,98 @@
   <link rel="stylesheet" href="css/style.css?v=5">
   <link rel="stylesheet" href="css/music.css?v=6">
   <link rel="stylesheet" href="css/loading.css?v=2">
+  <link rel="stylesheet" href="css/splash.css?v=2">
+  <link rel="stylesheet" href="css/auth.css?v=2">
+  <link rel="stylesheet" href="css/gate.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 </head>
 <body>
 
   <!-- 内置曲目：在解析页面早期即开始缓冲，与 Loading 并行，进入首页即可出声 -->
   <audio id="heroAudio" src="audio/special-person.mp3" preload="auto" hidden></audio>
+
+  <!-- 前置开屏动画 · 淡蓝波浪扫过 / 圆形涟漪 / 细衬线标题（无人物形象） -->
+  <div id="splashScreen" aria-hidden="true">
+    <div class="splash-wave wave-1"></div>
+    <div class="splash-wave wave-2"></div>
+    <div class="splash-wave wave-3"></div>
+    <div class="splash-ripples"><span></span><span></span><span></span></div>
+    <div class="splash-dots"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="splash-corner-tag">◉ 实况</div>
+    <div class="splash-brand">
+      <div class="splash-mark">澜</div>
+      <h1>澜语 <em>Lanyu</em></h1>
+      <p>一片淡蓝的小宇宙</p>
+    </div>
+    <div class="splash-status">Changing Track<span>…</span></div>
+    <div class="splash-track"><span></span></div>
+    <div class="splash-bottom">
+      <span>云朵</span><span>海风</span><span>手记</span><span>片刻</span><span>自动</span>
+    </div>
+    <div class="splash-actions">
+      <a href="auth.html" class="splash-auth">登录 / 注册</a>
+      <button id="splashSkip" type="button">跳过片头 ›</button>
+    </div>
+  </div>
+
+  <!-- 入场门控：开屏结束后必须完成注册 / 登录，才会解锁下方蜡烛界面 -->
+  <div id="authGate" class="gone" aria-hidden="true">
+    <div class="gate-wave gw1"></div>
+    <div class="gate-wave gw2"></div>
+    <div class="gate-ring gr1"></div>
+    <div class="gate-ring gr2"></div>
+    <div class="gate-ring gr3"></div>
+    <span class="gate-mote gm1"></span><span class="gate-mote gm2"></span>
+    <span class="gate-mote gm3"></span><span class="gate-mote gm4"></span>
+    <span class="gate-mote gm5"></span>
+
+    <div class="gate-top">
+      <span class="gate-live">◉ 澜语 · 入场</span>
+      <span>🕯 蜡烛在前方等你</span>
+    </div>
+
+    <section class="auth-card gate-card">
+      <span class="gate-candle" aria-hidden="true">🕯</span>
+      <div class="auth-tag">Guest Corner · 入场</div>
+      <h1>先留一个名字吧</h1>
+      <p class="auth-sub">注册或登录之后，才为你点亮那盏蜡烛 ✦</p>
+
+      <div class="auth-tabs gate-tabs" role="tablist">
+        <button type="button" data-tab="login" class="active" role="tab" aria-selected="true">登录</button>
+        <button type="button" data-tab="register" role="tab" aria-selected="false">注册</button>
+      </div>
+
+      <form id="gateForm" novalidate>
+        <div class="auth-field gate-field">
+          <label for="gateName">昵称</label>
+          <input id="gateName" type="text" autocomplete="username" placeholder="给自己起个温柔的名字" maxlength="16">
+        </div>
+        <div class="auth-field gate-field">
+          <label for="gatePwd">密码</label>
+          <input id="gatePwd" type="password" autocomplete="current-password" placeholder="至少 6 位" maxlength="64">
+        </div>
+        <div class="auth-field gate-field" id="gateFieldConfirm" hidden>
+          <label for="gateConfirm">确认密码</label>
+          <input id="gateConfirm" type="password" autocomplete="new-password" placeholder="再输入一次" maxlength="64">
+        </div>
+        <div class="auth-field gate-field" id="gateFieldSign" hidden>
+          <label for="gateSign">一句话签名（选填）</label>
+          <input id="gateSign" type="text" placeholder="今天也想慢慢生活" maxlength="40">
+        </div>
+        <button class="auth-submit" id="gateSubmit" type="submit">登录并点亮蜡烛 ✦</button>
+        <p class="auth-msg gate-msg" id="gateMsg" role="status"></p>
+      </form>
+
+      <p class="auth-note gate-note">账号只保存在这台设备的浏览器里，不会上传到服务器 ✦</p>
+      <p class="gate-links"><a href="auth.html">前往游客小站管理账号 ↗</a></p>
+    </section>
+
+    <div class="gate-foot">完成注册或登录后，才会为你点亮那盏蜡烛 · 慢慢来就好 ✦</div>
+  </div>
+
+  <script src="js/splash.js?v=2"></script>
+  <script src="js/guest.js?v=1"></script>
+  <script src="js/gate.js?v=1"></script>
 
   <!-- 蜡烛点燃 Loading · 拖动火柴划燃 -->
   <div id="loadingScreen" aria-hidden="true">
@@ -73,6 +159,7 @@
       <a href="book.html" class="nav-book" title="翻开一本治愈系手记书">📖 手记书</a>
       <a href="pause.html" class="nav-book" title="给日子留一点呼吸感">🗓 片刻</a>
       <a href="index.html?loading=1" class="btn-relight" title="重新点亮蜡烛动画">🕯 重新点亮</a>
+      <a href="auth.html" class="btn-relight" title="游客注册与登录">👤 游客小站</a>
       <button class="btn-write-nav js-write-trigger" type="button">✎ 写文章</button>
       <a href="#contact" class="btn-nav">联系我</a>
     </div>
@@ -506,7 +593,7 @@
     </div>
   </div>
 
-  <script src="js/loading.js?v=3"></script>
+  <script src="js/loading.js?v=4"></script>
   <script src="js/blog.js"></script>
   <script src="js/tags.js"></script>
   <script src="js/gallery.js"></script>

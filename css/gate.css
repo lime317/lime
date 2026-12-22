@@ -1,0 +1,128 @@
+/* ==========================================================
+   入场门控 · 开屏之后 / 蜡烛之前的注册登录遮罩
+   淡蓝治愈系，卡片样式复用 css/auth.css 的 .auth-* 组件
+   ========================================================== */
+
+#authGate {
+  position: fixed; inset: 0; z-index: 100010;
+  display: flex; align-items: center; justify-content: center;
+  padding: 28px 20px;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(135deg, #fdfcf8 0%, #eaf7ff 46%, #cfe9f8 100%);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.025);
+  transition: opacity .72s ease, transform .95s cubic-bezier(.22, 1, .36, 1), filter .8s ease;
+}
+body.gate-locked { overflow: hidden; }
+#authGate, #authGate * { cursor: auto; }
+#authGate input { cursor: text; }
+#authGate button, #authGate a, #authGate label { cursor: pointer; }
+#authGate.show { opacity: 1; pointer-events: auto; transform: none; }
+#authGate.leaving { opacity: 0; pointer-events: none; transform: scale(1.04); filter: blur(7px); }
+#authGate.gone { display: none; }
+
+/* ---------- 背景装饰 ---------- */
+.gate-wave {
+  position: absolute; left: -35%; top: -60%; width: 170%; height: 170%;
+  border-radius: 46% 44% 48% 42%; transform: rotate(-16deg);
+  pointer-events: none;
+  animation: gateWave 14s ease-in-out infinite alternate;
+}
+.gate-wave.gw1 { background: linear-gradient(135deg, rgba(234, 247, 255, .9), rgba(211, 236, 250, .62)); }
+.gate-wave.gw2 {
+  left: 20%; top: 42%; width: 110%; height: 110%;
+  background: linear-gradient(135deg, rgba(198, 228, 245, .55), rgba(168, 216, 234, .35));
+  animation-duration: 18s; animation-direction: alternate-reverse;
+}
+@keyframes gateWave {
+  from { transform: rotate(-16deg) translate3d(-3%, 2%, 0) scale(1); }
+  to   { transform: rotate(-9deg) translate3d(4%, -3%, 0) scale(1.06); }
+}
+.gate-ring {
+  position: absolute; border: 1px solid rgba(108, 180, 238, .26); border-radius: 50%;
+  pointer-events: none; animation: gateRipple 6s ease-out infinite;
+}
+.gate-ring.gr1 { width: 260px; height: 260px; left: 12%; top: 22%; }
+.gate-ring.gr2 { width: 420px; height: 420px; right: 4%; bottom: -16%; animation-delay: 1.6s; }
+.gate-ring.gr3 { width: 150px; height: 150px; right: 22%; top: 14%; animation-delay: 3.1s; }
+@keyframes gateRipple {
+  0%   { opacity: 0; transform: scale(.72); }
+  35%  { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+.gate-mote {
+  position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #a8d8ea 60%, rgba(108, 180, 238, .2));
+  box-shadow: 0 0 14px rgba(108, 180, 238, .6);
+  pointer-events: none; animation: gateMote 6s ease-in-out infinite;
+}
+.gate-mote.gm1 { left: 16%; top: 68%; animation-delay: .2s; }
+.gate-mote.gm2 { left: 28%; top: 24%; width: 5px; height: 5px; animation-delay: 1.4s; }
+.gate-mote.gm3 { right: 18%; top: 34%; width: 9px; height: 9px; animation-delay: 2.3s; }
+.gate-mote.gm4 { right: 32%; bottom: 18%; width: 5px; height: 5px; animation-delay: 3.4s; }
+.gate-mote.gm5 { left: 46%; bottom: 12%; animation-delay: 4.2s; }
+@keyframes gateMote {
+  0%, 100% { transform: translateY(0); opacity: .45; }
+  50%      { transform: translateY(-18px); opacity: 1; }
+}
+
+/* ---------- 顶部 / 底部文案 ---------- */
+.gate-top, .gate-foot {
+  position: absolute; left: 0; right: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 0 clamp(18px, 4vw, 46px);
+  font-size: .7rem; letter-spacing: .16em; color: var(--blue-deep);
+  pointer-events: none;
+}
+.gate-top { top: 30px; }
+.gate-foot { bottom: 26px; justify-content: center; text-align: center; color: var(--text-mute); letter-spacing: .08em; }
+.gate-top .gate-live { display: inline-flex; align-items: center; gap: 8px; }
+.gate-top .gate-live::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--blue-200); box-shadow: 0 0 0 5px rgba(108, 180, 238, .18);
+  animation: gatePulse 2.4s ease-in-out infinite;
+}
+@keyframes gatePulse { 50% { box-shadow: 0 0 0 10px rgba(108, 180, 238, .06); } }
+.gate-foot a { pointer-events: auto; color: var(--blue-deep); border-bottom: 1px solid rgba(74, 159, 212, .45); }
+
+/* ---------- 卡片 ---------- */
+.gate-card {
+  position: relative; z-index: 4;
+  width: min(420px, 100%);
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+  text-align: left;
+}
+.gate-card::-webkit-scrollbar { width: 5px; }
+.gate-card::-webkit-scrollbar-thumb { background: rgba(108, 180, 238, .4); border-radius: 9px; }
+.gate-card h1 { font-size: 1.6rem; }
+.gate-candle {
+  position: absolute; right: 24px; top: 22px;
+  font-size: 1.5rem; opacity: .72;
+  animation: gateMote 4s ease-in-out infinite;
+}
+.gate-tabs { margin: 22px 0 20px; }
+.gate-field { margin-bottom: 14px; }
+.gate-msg { min-height: 20px; }
+.gate-note { margin-top: 14px; }
+.gate-links { margin-top: 12px; text-align: center; font-size: .72rem; }
+.gate-links a { color: var(--blue-deep); border-bottom: 1px solid rgba(74, 159, 212, .45); }
+.auth-submit:disabled { opacity: .6; cursor: wait; }
+
+@media (max-width: 480px) {
+  #authGate { padding: 18px 14px; }
+  .gate-card { padding: 26px 20px 22px; border-radius: 22px; max-height: calc(100vh - 108px); }
+  .gate-card h1 { font-size: 1.4rem; }
+  .gate-candle { display: none; }
+  .gate-top { top: 14px; font-size: .62rem; }
+  .gate-foot { bottom: 12px; font-size: .62rem; }
+  .gate-ring.gr2, .gate-ring.gr3 { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-wave, .gate-ring, .gate-mote, .gate-top .gate-live::before, .gate-candle { animation: none; }
+  #authGate, .auth-card { transition-duration: .2s; animation: none; }
+}

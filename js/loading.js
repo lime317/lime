@@ -108,6 +108,8 @@
   }
 
   function onMove(e) {
+    // 前置开屏动画播放期间不响应指针，避免蜡烛在遮罩下被提前划燃
+    if (window.__LANYU_SPLASH_ACTIVE) return;
     if (finished) return;
     place(e.clientX, e.clientY);
 
