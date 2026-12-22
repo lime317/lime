@@ -211,10 +211,13 @@ const progressFill = document.getElementById('progressFill');
 const pageCounter = document.getElementById('pageCounter');
 const autoBtn = document.getElementById('autoTurn');
 
-const DURATION = 720;
+const DURATION = 900; // 拟真翻页：略慢于硬切，留出纸张抬升与落下的过程
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let current = 0;
 let animating = false;
 let queued = null; // 动画期间的用户意图排队，避免点击被吞掉
+let rafId = null;
+let bookOpened = false; // 开场：封面是否已翻开（未翻开时屏蔽翻页输入）
 
 function updateStatic() {
   pageLeft.innerHTML = current > 0 ? pageHTML(SHEETS[current - 1].back, 'left') : pageHTML(null, 'left');
@@ -225,10 +228,35 @@ function updateStatic() {
   btnNext.disabled = current === SHEETS.length;
 }
 
+// 把翻页进度 p(0→1) 映射为真实纸张的运动：
+// - rotateY 绕书脊旋转
+// - 翻起瞬间略微抬升(translateZ)并轻微倾斜(rotateX)，像被手指拎起
+// - 自阴影与卷曲高光随角度增强，过中线后减弱
+function applyFlip(p) {
+  const angle = -180 * p;
+  // 抬升在中段(p≈0.5)最明显，起落两端归零
+  const lift = Math.sin(p * Math.PI) * 26;
+  const tilt = Math.sin(p * Math.PI) * 3.2;
+  flipper.style.transform =
+    `translateZ(${lift.toFixed(2)}px) rotateX(${tilt.toFixed(2)}deg) rotateY(${angle.toFixed(2)}deg)`;
+  // 阴影：翻起时增强，接近背面时略回落
+  const shade = Math.sin(p * Math.PI) * 0.9 + 0.08;
+  flipper.style.setProperty('--shade', shade.toFixed(3));
+  flipper.style.setProperty('--fold', Math.sin(p * Math.PI).toFixed(3));
+}
+
+// easeInOutCubic：起手慢 → 中段快 → 落页缓，模拟纸张被翻起再轻放
+function easeFlip(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
 function finishTurn(target) {
   current = target;
   updateStatic();
-  flipper.classList.remove('active', 'turning', 'turned');
+  flipper.classList.remove('active', 'turning');
+  flipper.style.transform = '';
+  flipper.style.setProperty('--shade', '0');
+  flipper.style.setProperty('--fold', '0');
   animating = false;
   // 执行排队的意图
   if (queued === 'next' && current < SHEETS.length) {
@@ -242,16 +270,37 @@ function finishTurn(target) {
   }
 }
 
+// 逐帧执行翻页：from→to 为归一化进度(0→1)
+function runFlip(from, to, onDone) {
+  if (reducedMotion) {
+    applyFlip(to);
+    onDone();
+    return;
+  }
+  const t0 = performance.now();
+  function frame(now) {
+    const raw = Math.min(1, (now - t0) / DURATION);
+    const p = from + (to - from) * easeFlip(raw);
+    applyFlip(p);
+    if (raw < 1) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      rafId = null;
+      onDone();
+    }
+  }
+  rafId = requestAnimationFrame(frame);
+}
+
 function turnNextDamped() {
   if (animating || current >= SHEETS.length) { if (animating) queued = 'next'; return; }
   animating = true;
   flipFront.innerHTML = pageHTML(SHEETS[current].front, 'right');
   flipBack.innerHTML = pageHTML(SHEETS[current].back, 'left');
-  flipper.classList.remove('turned');
   flipper.classList.add('active', 'turning');
-  void flipper.offsetWidth;
-  flipper.classList.add('turned');
-  setTimeout(() => finishTurn(current + 1), DURATION);
+  applyFlip(0);
+  // 下一页的正面内容，在翻过中线后显现于右侧静态页
+  runFlip(0, 1, () => finishTurn(current + 1));
 }
 
 function turnPrevDamped() {
@@ -260,18 +309,20 @@ function turnPrevDamped() {
   const i = current - 1;
   flipFront.innerHTML = pageHTML(SHEETS[i].front, 'right');
   flipBack.innerHTML = pageHTML(SHEETS[i].back, 'left');
-  flipper.classList.add('turned', 'active', 'turning');
-  void flipper.offsetWidth;
-  flipper.classList.remove('turned');
-  setTimeout(() => finishTurn(i), DURATION);
+  flipper.classList.add('active', 'turning');
+  // 上一页：从已翻过去的状态(1)反向翻回(0)
+  applyFlip(1);
+  runFlip(1, 0, () => finishTurn(i));
 }
 
 // 对外统一入口：动画中被点击时记录意图而不是丢弃
 function turnNext() {
+  if (!bookOpened) return;
   if (animating) { queued = 'next'; return; }
   turnNextDamped();
 }
 function turnPrev() {
+  if (!bookOpened) return;
   if (animating) { queued = 'prev'; return; }
   turnPrevDamped();
 }
@@ -283,6 +334,7 @@ pageRight.addEventListener('click', () => { if (suppressClick) { suppressClick =
 pageLeft.addEventListener('click', () => { if (suppressClick) { suppressClick = false; return; } turnPrev(); });
 
 document.addEventListener('keydown', (e) => {
+  if (!bookOpened) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); turnNext(); }
   if (e.key === 'ArrowLeft') { e.preventDefault(); turnPrev(); }
 });
@@ -305,10 +357,10 @@ document.addEventListener('keydown', (e) => {
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
     if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
-    // 拖动时给书轻微倾斜反馈
+    // 拖动时给书轻微倾斜反馈（保留打开后的俯视角，避免书瞬变成平面）
     if (moved) {
       const tilt = Math.max(-8, Math.min(8, dx / 30));
-      book.style.transform = `rotateY(${tilt}deg)`;
+      book.style.transform = `rotateX(9deg) rotateY(${tilt}deg)`;
     }
   });
 
@@ -327,6 +379,7 @@ document.addEventListener('keydown', (e) => {
 /* 自动翻阅 */
 let autoTimer = null;
 autoBtn.addEventListener('click', () => {
+  if (!bookOpened) return;
   if (autoTimer) {
     clearInterval(autoTimer); autoTimer = null;
     autoBtn.textContent = '自动翻阅';
@@ -342,5 +395,64 @@ autoBtn.addEventListener('click', () => {
     turnNext();
   }, DURATION + 650);
 });
+
+/* ============ 开场：合拢书 → 点击翻开 → 露出可翻页的书 ============ */
+(function enableIntroBook() {
+  const introStage = document.getElementById('introStage');
+  const introBook = document.getElementById('introBook');
+  const closeBtns = document.querySelectorAll('.js-close-trigger');
+  const body = document.body;
+  if (!introStage || !introBook) return;
+
+  // 初始进入：展示合拢书（静态渲染完成后再切换，避免首屏闪烁摊开的书）
+  body.classList.add('book-intro');
+
+  let opening = false;
+  const timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+  function openBook() {
+    if (bookOpened || opening) return;
+    opening = true;
+    body.classList.add('book-opening');
+    // 书身转正(0.9s) → 封面翻开(0.5s 延迟 + 1.05s) → 淡出 intro、显示翻页书
+    if (reducedMotion) {
+      finishOpen();
+      return;
+    }
+    later(() => finishOpen(), 1750);
+  }
+
+  function finishOpen() {
+    body.classList.remove('book-intro', 'book-opening');
+    body.classList.add('book-open');
+    bookOpened = true;
+    opening = false;
+    timers.forEach(clearTimeout);
+    timers.length = 0;
+  }
+
+  function closeBook() {
+    if (!bookOpened || opening) return;
+    timers.forEach(clearTimeout);
+    timers.length = 0;
+    // 停止自动翻阅
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; autoBtn.textContent = '自动翻阅'; }
+    // 先让 intro 层淡入并合拢封面，再恢复悬浮态
+    body.classList.remove('book-open', 'book-opening');
+    body.classList.add('book-intro');
+    bookOpened = false;
+    opening = false;
+    // 回到第一页
+    current = 0;
+    updateStatic();
+  }
+
+  introBook.addEventListener('click', openBook);
+  introBook.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(); }
+  });
+  closeBtns.forEach(btn => btn.addEventListener('click', closeBook));
+})();
 
 updateStatic();

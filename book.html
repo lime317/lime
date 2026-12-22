@@ -6,10 +6,11 @@
   <title>澜语手记 · 翻页书</title>
   <meta name="description" content="一本可以翻页的淡蓝治愈系手记，收录关于晨光、花事、海与星的温柔文字。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23a8d8ea'/%3E%3Ccircle cx='24' cy='36' r='11' fill='%23fdfcf8'/%3E%3Ccircle cx='37' cy='30' r='14' fill='%23fdfcf8'/%3E%3Ccircle cx='47' cy='38' r='9' fill='%23fdfcf8'/%3E%3Crect x='16' y='38' width='38' height='10' rx='5' fill='%23fdfcf8'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/style.css?v=2">
-  <link rel="stylesheet" href="css/book.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/book.css?v=8">
 </head>
-<body class="book-body">
+<body class="book-body book-intro">
 
   <!-- 自定义光标 -->
   <div id="cursor-dot"></div>
@@ -22,9 +23,15 @@
 
   <!-- 顶部栏 -->
   <header class="book-header">
-    <a href="index.html" class="book-back"><span>←</span> 返回主页</a>
+    <div class="book-header-actions">
+      <a href="index.html" class="book-back"><span>←</span> 返回主页</a>
+      <a href="index.html?loading=1" class="btn-relight" title="回到首页，重新点亮蜡烛">🕯 重新点亮</a>
+    </div>
     <div class="book-brand">澜语手记 <span class="brand-dot">·</span> <em>A Gentle Little Book</em></div>
-    <div class="book-header-gap"></div>
+    <div class="book-header-actions book-header-right">
+      <button class="btn-write-nav js-write-trigger" type="button">✎ 写文章</button>
+      <button class="btn-close-book js-close-trigger" type="button" id="closeBookTop" title="合上书本，回到封面"><svg class="ico-book" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2.5" width="14" height="15" rx="2.2" fill="#eaf6ff"/><rect x="3" y="2.5" width="3.4" height="15" rx="1.5" fill="#6cb4ee"/><path d="M9.2 6.6h5.2M9.2 9.8h5.2M9.2 13h3.4" stroke="#6cb4ee" stroke-width="1.25" stroke-linecap="round"/></svg>合上书</button>
+    </div>
   </header>
 
   <main class="book-main">
@@ -32,6 +39,50 @@
       <span class="caption-line"></span>
       <span>翻开一页，收集一点温柔</span>
       <span class="caption-line"></span>
+    </div>
+
+    <!-- 合拢的立体书：悬浮 → 点击翻开 → 露出内页 -->
+    <div class="intro-stage" id="introStage">
+      <div class="intro-shadow"></div>
+      <div class="intro-book" id="introBook" role="button" tabindex="0" aria-label="点击翻开这本手记">
+        <!-- 书页厚度（右侧 + 顶部） -->
+        <div class="intro-pages-edge"></div>
+        <div class="intro-pages-top"></div>
+        <!-- 封底 -->
+        <div class="intro-backcover"></div>
+        <!-- 内页预览（翻开后露出） -->
+        <div class="intro-firstpage">
+          <div class="ifp-head">序 · PROLOGUE</div>
+          <div class="ifp-title">写在前面</div>
+          <div class="ifp-rule"></div>
+          <p>这本小书，收集了我写下的一些碎片。它们不是什么宏大的故事，只是清晨的一杯茶、窗边的一束花、海边的一阵风。</p>
+          <p>如果你也偶尔觉得疲惫，请翻开任意一页。愿这一寸淡蓝，能让你稍稍慢下来。</p>
+          <div class="ifp-seal">澜</div>
+        </div>
+        <!-- 封面（绕书脊翻开） -->
+        <div class="intro-cover" id="introCover">
+          <div class="intro-cover-face intro-cover-front">
+            <div class="cv-texture"></div>
+            <div class="cv-spine"></div>
+            <div class="cv-frame">
+              <div class="cv-top">LANYU · HANDWRITTEN JOURNAL</div>
+              <div class="cv-image"><img src="assets/images/hero-cloud.webp" alt="淡蓝云朵插画"></div>
+              <h1 class="cv-title">澜语手记</h1>
+              <div class="cv-sub">A Gentle Little Book</div>
+              <div class="cv-rule"><span>✦</span></div>
+              <p class="cv-quote">把日子过成诗，<br>把心事写成书。</p>
+              <div class="cv-bottom">二〇二六 · 冬　写给温柔的你</div>
+            </div>
+            <span class="cv-corner cv-tl">❀</span>
+            <span class="cv-corner cv-br">❀</span>
+          </div>
+          <div class="intro-cover-face intro-cover-inner">
+            <div class="cv-inner-ring">澜</div>
+            <p>这一页，留给温柔的你</p>
+          </div>
+        </div>
+      </div>
+      <p class="intro-hint" id="introHint"><span>✦</span> 轻点封面，翻开这本手记 <span>✦</span></p>
     </div>
 
     <div class="book-stage">
@@ -60,9 +111,44 @@
       <p class="book-tip">点击书页 / 左右拖动 / 键盘 <kbd>←</kbd> <kbd>→</kbd> 均可翻页 ·
         <button class="auto-turn" id="autoTurn" type="button">自动翻阅</button>
       </p>
+      <button class="btn-close-book js-close-trigger" type="button" id="closeBook"><svg class="ico-book" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2.5" width="14" height="15" rx="2.2" fill="#eaf6ff"/><rect x="3" y="2.5" width="3.4" height="15" rx="1.5" fill="#6cb4ee"/><path d="M9.2 6.6h5.2M9.2 9.8h5.2M9.2 13h3.4" stroke="#6cb4ee" stroke-width="1.25" stroke-linecap="round"/></svg>合上书本</button>
     </div>
   </main>
 
-  <script src="js/book.js"></script>
+  <!-- 创作弹窗：复用首页同一套写入通道（云端优先，本地兜底，无需登录） -->
+  <div class="modal" id="writeModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="writeModal"></div>
+    <div class="modal-card write-modal-card">
+      <button class="modal-close" data-close="writeModal" title="关闭">×</button>
+      <div class="write-editor" id="writeEditor">
+        <div class="editor-head">
+          <div>
+            <div class="section-tag">New Journal</div>
+            <h2 class="write-title">写一篇新手记</h2>
+          </div>
+          <span class="editor-user">✦ 自由创作</span>
+        </div>
+        <p class="editor-storage" id="editorStorage">无需登录，写完点发布即可 ✦</p>
+        <div class="editor-form">
+          <label>标题</label>
+          <input type="text" id="postTitle" placeholder="给这篇文章起个名字">
+          <label>摘要</label>
+          <input type="text" id="postSummary" placeholder="一句话简介（可选）">
+          <label>正文</label>
+          <textarea id="postContent" rows="8" placeholder="写下你的所见、所思、所感…用空行分段。"></textarea>
+          <label>配图（可多选，自动压缩后保存到文章）</label>
+          <input type="file" id="postPhotos" accept="image/*" multiple>
+          <div class="photo-preview" id="photoPreview"></div>
+          <div class="editor-actions">
+            <button class="btn-publish" id="btnPublish" type="button">发布文章</button>
+          </div>
+          <p class="editor-msg" id="editorMsg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/blog.js?v=1"></script>
+  <script src="js/book.js?v=4"></script>
 </body>
 </html>

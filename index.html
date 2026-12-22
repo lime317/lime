@@ -6,10 +6,44 @@
   <title>澜语 · 个人网站</title>
   <meta name="description" content="一个淡蓝治愈系的个人空间，记录生活、热爱与灵感。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23a8d8ea'/%3E%3Ccircle cx='24' cy='36' r='11' fill='%23fdfcf8'/%3E%3Ccircle cx='37' cy='30' r='14' fill='%23fdfcf8'/%3E%3Ccircle cx='47' cy='38' r='9' fill='%23fdfcf8'/%3E%3Crect x='16' y='38' width='38' height='10' rx='5' fill='%23fdfcf8'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/music.css?v=5">
+  <link rel="stylesheet" href="css/loading.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 </head>
 <body>
+
+  <!-- 蜡烛点燃 Loading · 拖动火柴划燃 -->
+  <div id="loadingScreen" aria-hidden="true">
+    <div class="load-sparkles"></div>
+    <div class="load-candle">
+      <div class="load-aura a1"></div>
+      <div class="load-aura a2"></div>
+      <div class="load-wick"></div>
+      <div class="load-flame-wrap">
+        <div class="load-flame-outer"></div>
+        <div class="load-flame-inner"></div>
+      </div>
+      <div class="load-body"></div>
+      <!-- 烛芯引导环：提示用户把火柴拖到这里 -->
+      <div class="load-target" aria-hidden="true"><span></span></div>
+    </div>
+    <div class="load-copy">
+      <div class="load-title">点亮一盏温柔</div>
+      <div class="load-sub">拖动火柴，轻轻划过烛芯点亮它 ✦</div>
+      <div class="load-track"><span></span></div>
+      <div class="load-percent">0%</div>
+    </div>
+    <button id="loadingSkip" type="button">跳过动画 ›</button>
+    <!-- 火柴鼠标指针：跟随鼠标/手指移动 -->
+    <div id="matchCursor" class="match-cursor" aria-hidden="true">
+      <div class="match-stick"></div>
+      <div class="match-head">
+        <div class="match-head-glow"></div>
+      </div>
+      <div class="match-sparks"></div>
+    </div>
+  </div>
 
   <!-- 自定义光标 -->
   <div id="cursor-dot"></div>
@@ -35,6 +69,7 @@
       <a href="#archive">档案</a>
       <a href="book.html" class="nav-book" title="翻开一本治愈系手记书">📖 手记书</a>
       <a href="pause.html" class="nav-book" title="给日子留一点呼吸感">🗓 片刻</a>
+      <a href="index.html?loading=1" class="btn-relight" title="重新点亮蜡烛动画">🕯 重新点亮</a>
       <button class="btn-write-nav js-write-trigger" type="button">✎ 写文章</button>
       <a href="#contact" class="btn-nav">联系我</a>
     </div>
@@ -58,11 +93,50 @@
           <a href="#contact" title="小红书">书</a>
           <a href="#contact" title="知乎">知</a>
         </div>
+        <div class="hero-entries">
+          <a href="book.html" class="book-entry" title="翻开我的治愈系手记">
+            <span class="book-entry-icon">📖</span>
+            <span class="book-entry-text">
+              <strong>翻开我的手记</strong>
+              <small>一本治愈系小书 · 点击阅读</small>
+            </span>
+            <span class="book-entry-arrow">→</span>
+          </a>
+          <a href="pause.html" class="book-entry pause-entry" title="打开《Pause · 片刻》数字日历">
+            <span class="book-entry-icon">🗓</span>
+            <span class="book-entry-text">
+              <strong>给日子留点呼吸</strong>
+              <small>片刻日历 · 点开涂鸦一下</small>
+            </span>
+            <span class="book-entry-arrow">→</span>
+          </a>
+        </div>
       </div>
       <div class="hero-visual">
         <div class="hero-drag-hint" id="heroDragHint">✋ 拖我走走</div>
-        <div class="hero-image-wrap" id="heroBlob" title="按住拖动，我可以任意移动；双击归位">
-          <img src="assets/images/hero-cloud.webp" alt="淡蓝水彩云朵与花枝" draggable="false">
+        <div class="hero-image-wrap" id="heroBlob" title="按住拖动，我可以任意移动；双击归位；点中心圆点播放/暂停">
+          <div class="hero-vinyl" id="heroVinyl" aria-hidden="true">
+            <img src="assets/images/hero-cloud.webp" alt="淡蓝水彩云朵与花枝" draggable="false">
+          </div>
+          <button class="hero-play" id="heroPlay" type="button" title="播放 / 暂停" aria-label="播放或暂停音乐">
+            <span class="hero-play-dot"></span>
+          </button>
+        </div>
+        <div class="player-bar" id="playerBar">
+          <button class="player-cover" id="playerCover" type="button" title="播放 / 暂停">♫</button>
+          <div class="player-info">
+            <strong id="playerTitle">还没有歌曲</strong>
+            <small id="playerArtist">点右侧的 ＋ 添加你喜欢的音乐</small>
+            <div class="player-progress" id="playerProgressTrack" title="拖动调整播放位置"><span id="playerProgress"></span></div>
+          </div>
+          <div class="player-time" id="playerTime">00:00 / 00:00</div>
+          <div class="player-actions">
+            <button id="playerPrev" type="button" title="上一首">‹</button>
+            <button id="playerPlay" class="player-play" type="button" title="播放 / 暂停">▶</button>
+            <button id="playerNext" type="button" title="下一首">›</button>
+            <button id="btnAddMusic" class="player-add" type="button" title="添加歌曲">＋</button>
+          </div>
+          <div class="player-volume" title="音量"><span>♪</span><input id="playerVolume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="音量"></div>
         </div>
         <div class="hero-badge">
           <div class="num">100%</div>
@@ -74,22 +148,6 @@
         <div class="float-deco" style="width: 18px; height: 18px; bottom: -10px; left: 15%; animation-delay: 2s;"></div>
       </div>
     </div>
-    <a href="book.html" class="book-entry" title="翻开我的治愈系手记">
-      <span class="book-entry-icon">📖</span>
-      <span class="book-entry-text">
-        <strong>翻开我的手记</strong>
-        <small>一本治愈系小书 · 点击阅读</small>
-      </span>
-      <span class="book-entry-arrow">→</span>
-    </a>
-    <a href="pause.html" class="book-entry pause-entry" title="打开《Pause · 片刻》数字日历">
-      <span class="book-entry-icon">🗓</span>
-      <span class="book-entry-text">
-        <strong>给日子留点呼吸</strong>
-        <small>片刻日历 · 点开涂鸦一下</small>
-      </span>
-      <span class="book-entry-arrow">→</span>
-    </a>
     <div class="scroll-hint"><span>SCROLL</span><span class="line"></span></div>
   </section>
 
@@ -387,6 +445,29 @@
     <div class="lb-hint">← → 切换 · Esc 关闭</div>
   </div>
 
+  <!-- 音乐管理弹窗 -->
+  <div class="music-modal" id="musicModal" aria-hidden="true">
+    <div class="music-modal-card" role="dialog" aria-modal="true" aria-labelledby="musicModalTitle">
+      <button class="mark-close" id="musicClose" type="button" title="关闭">×</button>
+      <div class="music-modal-tag">Music Box · 音乐收藏</div>
+      <h2 id="musicModalTitle">添加一首歌</h2>
+      <p class="music-modal-sub">贴一个音频直链，或从本机选一首歌。球会跟着音乐慢慢旋转。</p>
+      <div class="music-form">
+        <input class="music-input" id="musicName" type="text" placeholder="歌名（选填，默认用文件名）">
+        <input class="music-input" id="musicArtist" type="text" placeholder="歌手（选填）">
+        <input class="music-input" id="musicUrl" type="text" placeholder="音频直链 https://example.com/song.mp3">
+        <label class="music-file-label">
+          <span>↑ 或者从本机选择音频文件</span>
+          <input id="musicFile" type="file" accept="audio/*">
+        </label>
+        <button class="music-add-btn" id="musicAdd" type="button">加入播放列表 ✦</button>
+        <p class="music-msg" id="musicMsg">直链会保存在本机；本地文件仅本次打开有效。</p>
+      </div>
+      <div class="music-list-head"><span>播放列表</span><small id="musicCount">0 首</small></div>
+      <div class="music-list" id="musicList"></div>
+    </div>
+  </div>
+
   <!-- 创作弹窗 -->
   <div class="modal" id="writeModal" aria-hidden="true">
     <div class="modal-backdrop" data-close="writeModal"></div>
@@ -422,10 +503,12 @@
     </div>
   </div>
 
+  <script src="js/loading.js?v=2"></script>
   <script src="js/blog.js"></script>
   <script src="js/tags.js"></script>
   <script src="js/gallery.js"></script>
   <script src="js/drag.js"></script>
+  <script src="js/music.js?v=2"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

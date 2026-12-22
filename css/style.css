@@ -19,6 +19,7 @@
 
 html { scroll-behavior: smooth; }
 
+html { overflow-x: hidden; }
 body {
   font-family: var(--font-sans);
   color: var(--text-dark);
@@ -166,6 +167,18 @@ img { display: block; max-width: 100%; }
 }
 .btn-nav::after { display: none; }
 .btn-nav:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(108,180,238,0.5); }
+/* 重新点亮：回到首页并重播蜡烛点燃动画 */
+.btn-relight {
+  padding: 10px 20px; border-radius: 30px;
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(108,180,238,.5);
+  color: var(--blue-deep) !important; font-size: .88rem; font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(108,180,238,.18);
+  transition: transform .3s, box-shadow .3s, background .3s;
+}
+.btn-relight::after { display: none; }
+.btn-relight:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 12px 26px rgba(108,180,238,.32); }
 .menu-toggle { display: none; font-size: 1.5rem; color: var(--blue-deep); background: none; border: none; cursor: none; }
 
 /* ============ 通用容器 ============ */
@@ -634,10 +647,12 @@ img { display: block; max-width: 100%; }
 @media (max-width: 400px) {
   .folder { width: 110px; }
 }
+@media (max-width: 992px) {
   .hero-inner, .about-inner { grid-template-columns: 1fr; }
   .hero-visual { max-width: 480px; margin: 40px auto 0; }
   .cards-grid { grid-template-columns: repeat(2, 1fr); }
   .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 640px) {
   .section { padding: 80px 6vw; }
   .cards-grid, .gallery-grid { grid-template-columns: 1fr; }
@@ -1091,13 +1106,16 @@ body.lb-open { overflow: hidden; }
   .lb-dots { bottom: 18px; }
 }
 
-/* ============ Hero 翻页书入口 ============ */
+/* ============ Hero 入口（社交图标下方） ============ */
+.hero-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 36px;
+  max-width: 420px;
+}
 .book-entry {
-  position: absolute;
-  right: 7vw;
-  top: 46%;
-  transform: translateY(-50%);
-  z-index: 7;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1111,7 +1129,7 @@ body.lb-open { overflow: hidden; }
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, background 0.35s;
 }
 .book-entry:hover {
-  transform: translateY(-50%) translate(-4px, -6px);
+  transform: translate(-4px, -6px);
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 24px 50px rgba(108, 180, 238, 0.34);
 }
@@ -1149,24 +1167,17 @@ body.lb-open { overflow: hidden; }
 }
 .book-entry:hover .book-entry-arrow { transform: translateX(5px); }
 
-/* 《Pause · 片刻》数字日历入口：与手记书入口上下错落 */
-.pause-entry { top: 56%; }
+/* 《Pause · 片刻》数字日历入口 */
 .pause-entry .book-entry-icon {
   background: linear-gradient(135deg, rgba(168,216,234,0.28), rgba(253,246,216,0.6));
 }
 
 @media (max-width: 992px) {
-  .book-entry {
-    right: 6vw;
-    top: auto;
-    bottom: 92px;
-    transform: none;
-    padding: 12px 16px 12px 12px;
-  }
-  .book-entry:hover { transform: translate(-4px, -6px); }
-  .pause-entry { top: auto; bottom: 178px; }
+  .hero-entries { margin-top: 30px; max-width: 100%; }
+  .book-entry { padding: 12px 16px 12px 12px; }
 }
 @media (max-width: 640px) {
+  .hero-entries { gap: 10px; }
   .book-entry { padding: 10px 12px 10px 10px; gap: 9px; }
   .book-entry-icon { width: 38px; height: 38px; font-size: 1.1rem; }
   .book-entry-text strong { font-size: 0.86rem; }
