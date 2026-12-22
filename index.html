@@ -13,6 +13,9 @@
 </head>
 <body>
 
+  <!-- 内置曲目：在解析页面早期即开始缓冲，与 Loading 并行，进入首页即可出声 -->
+  <audio id="heroAudio" src="audio/special-person.mp3" preload="auto" hidden></audio>
+
   <!-- 蜡烛点燃 Loading · 拖动火柴划燃 -->
   <div id="loadingScreen" aria-hidden="true">
     <div class="load-sparkles"></div>
@@ -508,7 +511,7 @@
   <script src="js/tags.js"></script>
   <script src="js/gallery.js"></script>
   <script src="js/drag.js"></script>
-  <script src="js/music.js?v=4"></script>
+  <script src="js/music.js?v=5"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

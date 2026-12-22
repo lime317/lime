@@ -19,9 +19,11 @@
     builtin: true
   };
   const blob = document.getElementById('heroBlob');
-  const audio = new Audio();
-  audio.preload = 'auto'; // Loading 期间就开始缓冲内置曲目，进入首页即可出声
+  // 复用 HTML 中提前声明的 audio 元素：解析页面时即开始缓冲，且 DOM 内元素自动播放更可靠
+  const audio = document.getElementById('heroAudio') || new Audio();
+  audio.preload = 'auto';
   audio.volume = 0.7;
+  if (audio.getAttribute('src')) audio.dataset.trackUrl = audio.getAttribute('src');
 
   let tracks = loadTracks();
   let current = tracks.length ? 0 : -1;
@@ -139,6 +141,7 @@
   function loadCurrent(autoplay) {
     if (current < 0 || current >= tracks.length) {
       audio.removeAttribute('src');
+      delete audio.dataset.trackUrl;
       $('playerTitle').textContent = '还没有歌曲';
       $('playerArtist').textContent = '点右侧的 ＋ 添加你喜欢的音乐';
       setProgress(0);
@@ -149,6 +152,7 @@
     const t = tracks[current];
     if (!t.url) {
       audio.removeAttribute('src');
+      delete audio.dataset.trackUrl;
       $('playerTitle').textContent = t.name || '未命名歌曲';
       if (t.local && t.missing) {
         $('playerArtist').textContent = '本机音频已丢失，请重新选择 ✦';
@@ -163,8 +167,10 @@
       renderList();
       return;
     }
-    audio.src = t.url;
-    audio.dataset.trackUrl = t.url;
+    if (audio.dataset.trackUrl !== t.url) {
+      audio.src = t.url;
+      audio.dataset.trackUrl = t.url;
+    }
     $('playerTitle').textContent = t.name || '未命名歌曲';
     $('playerArtist').textContent = t.builtin
       ? `${t.artist || '未知歌手'} · 站点内置 ✦`
@@ -422,6 +428,11 @@
      Loading 的「拖动火柴划燃」已是用户交互，多数浏览器允许此时出声；
      若仍被自动播放策略拦下，则在用户首次点击/按键时补播。 */
   let autoArmed = false;
+  let gestureArmed = false;
+  function restoreArtist() {
+    const t = tracks[current];
+    if (t && t.builtin) $('playerArtist').textContent = `${t.artist || '方大同'} · 站点内置 ✦`;
+  }
   function tryAutoPlay() {
     if (autoArmed || playing) return;
     autoArmed = true;
@@ -430,10 +441,17 @@
     if (current !== bi) { current = bi; loadCurrent(false); }
     if (audio.dataset.trackUrl !== tracks[current].url) loadCurrent(false);
     const p = audio.play();
-    if (p && p.then) p.then(() => setPlaying(true)).catch(waitForGesture);
-    else setPlaying(true);
+    if (p && p.then) {
+      let settled = false;
+      p.then(() => { settled = true; setPlaying(true); })
+       .catch(() => { settled = true; waitForGesture(); });
+      // 10MB 音频仍在缓冲、play() 久未决断时，也给出「点一下」引导
+      setTimeout(() => { if (!settled) waitForGesture(); }, 4000);
+    } else setPlaying(true);
   }
   function waitForGesture() {
+    if (gestureArmed || playing) return;
+    gestureArmed = true;
     $('playerArtist').textContent = '点一下页面，音乐就开始啦 ✦';
     const events = ['pointerdown', 'click', 'keydown', 'touchend'];
     let done = false;
@@ -445,6 +463,7 @@
     }
     events.forEach(ev => window.addEventListener(ev, onGesture, { capture: true, passive: true }));
   }
+  audio.addEventListener('playing', () => { gestureArmed = false; restoreArtist(); });
   function armAutoPlay() {
     const start = () => setTimeout(tryAutoPlay, 120);
     if (window.__LANYU_SITE_READY || document.body.classList.contains('loaded')) {
