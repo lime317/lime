@@ -1,11 +1,13 @@
 /* ==========================================================
    Hero 圆球音乐播放器
-   预置《特别的人》（方大同），音源需自行补充；进度条可拖动
-   直链曲目存本机，本地文件仅本次会话有效
+   音频直链存 localStorage；本地音频文件本体存 IndexedDB（Blob）
+   刷新 / 重新打开网页后自动恢复，不再丢失
    ========================================================== */
 
 (function () {
   const STORE_KEY = 'lanyu_music_tracks_v1';
+  const DB_NAME = 'lanyu_music_db_v1';
+  const DB_STORE = 'files';
   const PRESET = { name: '特别的人', artist: '方大同', url: '', preset: true };
   const blob = document.getElementById('heroBlob');
   const audio = new Audio();
@@ -19,19 +21,86 @@
   const $ = (id) => document.getElementById(id);
   const modal = $('musicModal');
 
+  function makeId() {
+    try {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    } catch (e) { /* 非安全上下文降级 */ }
+    return 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+  }
+
+  /* ---------- IndexedDB：存放本地音频文件本体 ---------- */
+  let dbPromise = null;
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) { reject(new Error('indexedDB unavailable')); return; }
+      let req;
+      try { req = indexedDB.open(DB_NAME, 1); }
+      catch (e) { reject(e); return; }
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('open failed'));
+      req.onblocked = () => reject(new Error('db blocked'));
+    });
+    return dbPromise;
+  }
+  function idbPut(id, data) {
+    return openDB().then(db => new Promise((res, rej) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(data, id);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error || new Error('aborted'));
+    }));
+  }
+  function idbGet(id) {
+    return openDB().then(db => new Promise((res, rej) => {
+      const tx = db.transaction(DB_STORE, 'readonly');
+      const r = tx.objectStore(DB_STORE).get(id);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => rej(r.error);
+    }));
+  }
+  function idbDelete(id) {
+    return openDB().then(db => new Promise((res) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).delete(id);
+      tx.oncomplete = () => res();
+      tx.onerror = () => res();
+    })).catch(() => {});
+  }
+
+  /* ---------- 曲目元数据（localStorage） ---------- */
   function loadTracks() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw === null) return [{ ...PRESET }];
       const list = JSON.parse(raw) || [];
-      return Array.isArray(list) ? list.filter(t => t && (t.url || t.preset)) : [];
+      if (!Array.isArray(list)) return [{ ...PRESET }];
+      return list.map(t => ({
+        ...t,
+        id: t.id || makeId() // 兼容旧数据：补上稳定 id
+      })).filter(t => t && (t.url || t.preset || t.local));
     } catch (e) { return [{ ...PRESET }]; }
   }
   function persist() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(tracks.filter(t => !t.local)));
-    } catch (e) { /* 隐私模式忽略 */ }
+      const meta = tracks
+        .filter(t => !t.session)   // 无法持久化的临时文件不写入
+        .map(t => {
+          if (t.local) {
+            const { url, ...rest } = t; // blob: 地址不落盘，刷新后由 IndexedDB 重建
+            return rest;
+          }
+          return { ...t };
+        });
+      localStorage.setItem(STORE_KEY, JSON.stringify(meta));
+    } catch (e) { /* 隐私模式 / 配额不足忽略 */ }
   }
+
   function fmt(sec) {
     if (!isFinite(sec) || sec < 0) return '00:00';
     const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
@@ -67,10 +136,15 @@
     }
     const t = tracks[current];
     if (!t.url) {
-      // 预置曲目尚未补充音源
       audio.removeAttribute('src');
       $('playerTitle').textContent = t.name || '未命名歌曲';
-      $('playerArtist').textContent = `${t.artist || '未知歌手'} · 待补充音源（点 ＋ 添加）`;
+      if (t.local && t.missing) {
+        $('playerArtist').textContent = '本机音频已丢失，请重新选择 ✦';
+      } else if (t.local) {
+        $('playerArtist').textContent = `${t.artist || '未知歌手'} · 正在从本机读取…`;
+      } else {
+        $('playerArtist').textContent = `${t.artist || '未知歌手'} · 待补充音源（点 ＋ 添加）`;
+      }
       setProgress(0);
       $('playerTime').textContent = '00:00 / 00:00';
       setPlaying(false);
@@ -79,7 +153,7 @@
     }
     audio.src = t.url;
     $('playerTitle').textContent = t.name || '未命名歌曲';
-    $('playerArtist').textContent = t.artist ? `${t.artist}${t.local ? ' · 本地文件' : ''}` : (t.local ? '本地文件 · 仅本次有效' : '点击球心播放');
+    $('playerArtist').textContent = t.artist ? `${t.artist}${t.local ? ' · 已存本机' : ''}` : (t.local ? '本机音频 · 已存本机' : '点击球心播放');
     setProgress(0);
     $('playerTime').textContent = `00:00 / ${fmt(t.duration || 0)}`;
     if (autoplay) play();
@@ -95,7 +169,9 @@
     if (current < 0) current = 0;
     const t = tracks[current];
     if (!t.url) {
-      setMsg('《特别的人》还没有音源。请选本地音频文件或粘贴合法音频直链 ✦');
+      if (t.local && t.missing) setMsg('这首本机音频已丢失（可能清理过浏览器数据），请重新选择文件 ✦');
+      else if (t.local) setMsg('正在读取本机音频，稍等一下 ✦');
+      else setMsg('《特别的人》还没有音源。请选本地音频文件或粘贴合法音频直链 ✦');
       $('musicName').value = t.name;
       $('musicArtist').value = t.artist;
       openModal();
@@ -120,7 +196,6 @@
   }
 
   $('heroPlay').addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
-  // 中心按钮不参与拖拽，也不触发双击归位
   ['pointerdown', 'pointerup', 'dblclick'].forEach(type => {
     $('heroPlay').addEventListener(type, e => e.stopPropagation());
   });
@@ -167,7 +242,7 @@
   trackEl.addEventListener('pointercancel', endDrag);
 
   audio.addEventListener('timeupdate', () => {
-    if (dragging) return; // 拖动中以预览为准，避免回跳
+    if (dragging) return;
     if (isFinite(audio.duration) && audio.duration > 0) setProgress(audio.currentTime / audio.duration);
     $('playerTime').textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration || 0)}`;
   });
@@ -176,7 +251,7 @@
     $('playerTime').textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration || 0)}`;
   });
   audio.addEventListener('ended', () => { next(); });
-  audio.addEventListener('error', () => setMsg('这首歌曲加载失败，换一个直链试试 ✦'));
+  audio.addEventListener('error', () => setMsg('这首歌曲加载失败，换一个文件或直链试试 ✦'));
 
   /* ---------- 添加歌曲弹窗 ---------- */
   function setMsg(text) { $('musicMsg').textContent = text; }
@@ -202,15 +277,21 @@
       $('musicList').innerHTML = '<div class="music-empty">播放列表还是空的。贴一个音频直链，或者从本机选一首歌吧 ✦</div>';
       return;
     }
-    $('musicList').innerHTML = tracks.map((t, i) => `
+    $('musicList').innerHTML = tracks.map((t, i) => {
+      let note = '';
+      if (t.local && t.missing) note = ' · 音频已丢失';
+      else if (t.local && !t.url) note = ' · 读取中';
+      else if (!t.url) note = ' · 待补充音源';
+      return `
       <div class="music-item${i === current ? ' current' : ''}">
         <div class="music-item-main">
           <strong>${escapeHtml(t.name || '未命名歌曲')}${t.local ? ' · 本地' : ''}</strong>
-          <small>${escapeHtml(t.artist || '未知歌手')}${!t.url ? ' · 待补充音源' : ''}</small>
+          <small>${escapeHtml(t.artist || '未知歌手')}${note}</small>
         </div>
         <button type="button" data-act="play" data-i="${i}">${i === current && playing ? '暂停' : '播放'}</button>
         <button type="button" data-act="remove" data-i="${i}">删除</button>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     $('musicList').querySelectorAll('button').forEach(btn => {
       btn.addEventListener('click', () => {
         const i = Number(btn.dataset.i);
@@ -219,27 +300,43 @@
           else { current = i; loadCurrent(true); }
         } else {
           const wasPlaying = playing && current === i;
-          tracks.splice(i, 1);
+          const removed = tracks.splice(i, 1)[0];
+          if (removed) {
+            if (removed.url && removed.url.indexOf('blob:') === 0) {
+              try { URL.revokeObjectURL(removed.url); } catch (_) {}
+            }
+            if (removed.local && removed.id && !removed.session) idbDelete(removed.id);
+          }
           if (current >= tracks.length) current = tracks.length - 1;
           persist();
           if (wasPlaying) pause();
           loadCurrent(false);
           renderList();
+          setMsg('已从播放列表移除 ✦');
         }
       });
     });
   }
 
-  function addTrack() {
+  async function addTrack() {
     const file = $('musicFile').files && $('musicFile').files[0];
     const url = $('musicUrl').value.trim();
     const name = $('musicName').value.trim();
     const artist = $('musicArtist').value.trim();
     let source = null;
-    let isLocal = false;
+    let localId = null;
+    let persistable = false;
+
     if (file) {
+      localId = makeId();
+      try {
+        await idbPut(localId, file); // File 是 Blob 子类，IndexedDB 可直接结构化克隆
+        persistable = true;
+      } catch (e) {
+        // 隐私模式 / 配额不足：降级为仅本次打开有效
+        persistable = false;
+      }
       source = URL.createObjectURL(file);
-      isLocal = true;
     } else if (url) {
       if (!/^https?:\/\//i.test(url)) {
         setMsg('请填写以 http:// 或 https:// 开头的音频直链 ✦');
@@ -251,25 +348,33 @@
       return;
     }
 
+    const isLocal = !!file;
+    const localFields = isLocal ? { id: localId, local: true, session: !persistable } : {};
+
     // 若选中曲目是待补充音源的预置曲目，直接为其绑定音源
     const active = tracks[current];
     if (active && !active.url) {
+      Object.assign(active, localFields);
       active.url = source;
       delete active.preset;
-      if (isLocal) active.local = true;
+      if (!active.id) active.id = makeId();
       if (name) active.name = name;
       if (artist) active.artist = artist;
-      setMsg(isLocal ? '已为《特别的人》绑定本地音源，刷新后需重新选择 ✦' : '已为《特别的人》绑定音源，直链已保存在本机 ✦');
+      setMsg(isLocal
+        ? (persistable ? `已为《${active.name}》保存本机音频，重新打开网页依然在 ✦` : '浏览器不允许持久保存文件，本次打开有效；可改用音频直链 ✦')
+        : `已为《${active.name}》绑定音源，直链已保存在本机 ✦`);
     } else {
-      const t = {
+      const t = Object.assign({
+        id: makeId(),
         name: name || (file ? file.name.replace(/\.[^.]+$/, '') : '未命名歌曲'),
         artist: artist || (isLocal ? '本地文件' : '未知歌手'),
         url: source
-      };
-      if (isLocal) t.local = true;
+      }, localFields);
       tracks.push(t);
       current = tracks.length - 1;
-      setMsg(isLocal ? '已加入本地歌曲，刷新页面后需要重新选择 ✦' : '已加入播放列表，直链已保存在本机 ✦');
+      setMsg(isLocal
+        ? (persistable ? '已保存到本机，重新打开网页依然在 ✦' : '浏览器不允许持久保存文件，本次打开有效；可改用音频直链 ✦')
+        : '已加入播放列表，直链已保存在本机 ✦');
     }
     persist();
     $('musicName').value = '';
@@ -281,7 +386,23 @@
   }
   $('musicAdd').addEventListener('click', addTrack);
 
+  /* ---------- 启动时从 IndexedDB 恢复本地音频 ---------- */
+  async function hydrateLocal() {
+    const pending = tracks.filter(t => t.local && t.id && !t.url && !t.session);
+    if (!pending.length) return;
+    for (const t of pending) {
+      try {
+        const data = await idbGet(t.id);
+        if (data) t.url = URL.createObjectURL(data);
+        else t.missing = true;
+      } catch (e) { t.missing = true; }
+    }
+    renderList();
+    if (!playing && current >= 0 && tracks[current] && tracks[current].local) loadCurrent(false);
+  }
+
   loadCurrent(false);
   renderList();
-  console.log('Hero 音乐播放器模板已加载 ✦');
+  hydrateLocal();
+  console.log('Hero 音乐播放器已加载（本机音频持久化已启用）✦');
 })();
