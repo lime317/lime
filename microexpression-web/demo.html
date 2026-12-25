@@ -31,6 +31,19 @@
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 72px; }
   header { margin-bottom: 32px; }
+  .nav-bar { display: flex; justify-content: flex-start; margin-bottom: 22px; }
+  .back-home {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: #0277b5; text-decoration: none;
+    background: rgba(255,255,255,.92); border: 1px solid #bae2f5; border-radius: 999px;
+    padding: 8px 18px; box-shadow: 0 4px 12px rgba(14,116,171,.08);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .back-home:hover {
+    transform: translateY(-1px); background: #ffffff; border-color: #56bee8;
+    box-shadow: 0 8px 18px rgba(2,132,199,.16);
+  }
+  .back-home.bottom { margin-top: 28px; }
   .kicker {
     display: inline-block;
     font-size: 12px;
@@ -178,6 +191,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="nav-bar"><a class="back-home" href="index.html">← 返回首页</a></div>
   <header>
     <span class="kicker">本地运行 · 在线交互演示</span>
     <h1>微表情 · 心情识别助手</h1>
@@ -291,6 +305,7 @@
   </ol>
 
   <p class="note">说明：本页为可交互的界面与流程演示，摄像头画面与识别结果均为示意/预设数据，不代表真实识别能力。程序本体为本地桌面应用，需在上述环境中运行。模型与第三方权重的许可条款请在商用或对外分发前自行核对。</p>
+  <div style="text-align:center;"><a class="back-home bottom" href="index.html">← 返回首页</a></div>
 </div>
 
 <script>
