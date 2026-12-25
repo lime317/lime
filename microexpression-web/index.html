@@ -115,19 +115,22 @@
   .cover-kicker { font-size: 12px; letter-spacing: .06em; color: #0277b5; background: rgba(255,255,255,.85); border: 1px solid #bae2f5; border-radius: 999px; padding: 6px 14px; box-shadow: 0 4px 12px rgba(14,116,171,.08); }
   .cover-title { font-size: clamp(28px, 5vw, 42px); font-weight: 700; margin: 0; letter-spacing: -.03em; color: #0b4d6b; text-align: center; }
   .cover-sub { font-size: 15px; color: #3b7f9b; margin: -6px 0 0; text-align: center; }
-  .ball-pile { position: relative; width: 420px; height: 250px; margin: 6px auto 2px; max-width: 100%; }
+  .ball-anchor { width: 420px; height: 250px; margin: 6px auto 2px; max-width: 100%; pointer-events: none; }
+  .ball-pile { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
   .ball {
-    position: absolute; border-radius: 50%;
+    position: absolute; left: 0; top: 0; border-radius: 50%;
     background: radial-gradient(circle at 32% 26%, #ffffff 0%, #e8f8ff 45%, #b5e4f9 100%);
     border: 2px solid rgba(255,255,255,.95);
     box-shadow: 0 10px 20px rgba(2,132,199,.18), inset 0 -7px 14px rgba(2,132,199,.10);
     display: flex; align-items: center; justify-content: center;
-    line-height: 1; user-select: none;
-    animation: ballBob 3.4s ease-in-out infinite;
-    transition: transform .25s ease, box-shadow .25s ease;
+    line-height: 1; user-select: none; pointer-events: auto;
+    cursor: grab; touch-action: none;
+    transition: box-shadow .2s ease;
   }
-  .ball:hover { transform: translateY(-8px) scale(1.12); box-shadow: 0 16px 28px rgba(2,132,199,.26); z-index: 30 !important; }
-  @keyframes ballBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+  .ball:hover, .ball.dragging { box-shadow: 0 18px 32px rgba(2,132,199,.32), inset 0 -7px 14px rgba(2,132,199,.12); }
+  .ball.dragging { cursor: grabbing; }
+  .cover-kicker, .cover-title, .cover-sub, .cover-foot { pointer-events: none; }
+  .cover-enter, .cover-reset { position: relative; z-index: 5; }
   .cover-enter {
     background: linear-gradient(90deg, #0ea5e9 0%, #0284c7 100%); color: #fff;
     border: none; border-radius: 999px; padding: 13px 42px; font-size: 15px; font-weight: 600;
@@ -136,10 +139,16 @@
   }
   .cover-enter:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(2,132,199,.34); border: none; }
   .cover-foot { font-size: 11px; color: var(--muted); margin: 0; text-align: center; }
+  .cover-reset {
+    background: rgba(255,255,255,.9); border: 1px solid #bae2f5; color: #0277b5;
+    border-radius: 999px; padding: 5px 12px; font-size: 11px; margin-left: 8px;
+    box-shadow: 0 3px 10px rgba(14,116,171,.08); pointer-events: auto;
+  }
+  .cover-reset:hover { background: #e6f5fd; border-color: #56bee8; }
   .cover.leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
   .wrap { animation: pageIn .6s ease both; }
   @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @media (max-width: 520px) { .ball-pile { transform: scale(.78); height: 200px; } }
+  @media (max-width: 520px) { .ball-anchor { width: 340px; height: 200px; } }
 </style>
 </head>
 <body>
@@ -147,21 +156,22 @@
   <span class="cover-kicker">浏览器本地实时识别 · 无需安装</span>
   <h1 class="cover-title">微表情 · 心情识别助手</h1>
   <p class="cover-sub">让每一种心情，都被看见</p>
-  <div class="ball-pile" aria-hidden="true">
-    <span class="ball" style="left:150px;top:24px;width:86px;height:86px;font-size:42px;z-index:13;animation-delay:-.2s;">😊</span>
-    <span class="ball" style="left:232px;top:30px;width:86px;height:86px;font-size:42px;z-index:12;animation-delay:-.9s;">😌</span>
-    <span class="ball" style="left:58px;top:88px;width:82px;height:82px;font-size:40px;z-index:11;animation-delay:-1.4s;">😡</span>
-    <span class="ball" style="left:138px;top:96px;width:82px;height:82px;font-size:40px;z-index:10;animation-delay:-.5s;">😭</span>
-    <span class="ball" style="left:218px;top:86px;width:82px;height:82px;font-size:40px;z-index:9;animation-delay:-1.8s;">🎁</span>
-    <span class="ball" style="left:298px;top:94px;width:82px;height:82px;font-size:40px;z-index:8;animation-delay:-1.1s;">😆</span>
-    <span class="ball" style="left:20px;top:150px;width:80px;height:80px;font-size:38px;z-index:7;animation-delay:-2.3s;">😔</span>
-    <span class="ball" style="left:95px;top:160px;width:80px;height:80px;font-size:38px;z-index:6;animation-delay:-.7s;">😪</span>
-    <span class="ball" style="left:170px;top:148px;width:80px;height:80px;font-size:38px;z-index:5;animation-delay:-1.6s;">😱</span>
-    <span class="ball" style="left:245px;top:162px;width:80px;height:80px;font-size:38px;z-index:4;animation-delay:-2.7s;">😳</span>
-    <span class="ball" style="left:320px;top:152px;width:80px;height:80px;font-size:38px;z-index:3;animation-delay:-1.2s;">😮</span>
+  <div class="ball-anchor" id="ballAnchor" aria-hidden="true"></div>
+  <div class="ball-pile" id="ballPile" aria-hidden="true">
+    <span class="ball" data-x="150" data-y="24" data-size="86" style="width:86px;height:86px;font-size:42px;z-index:13;">😊</span>
+    <span class="ball" data-x="232" data-y="30" data-size="86" style="width:86px;height:86px;font-size:42px;z-index:12;">😌</span>
+    <span class="ball" data-x="58" data-y="88" data-size="82" style="width:82px;height:82px;font-size:40px;z-index:11;">😡</span>
+    <span class="ball" data-x="138" data-y="96" data-size="82" style="width:82px;height:82px;font-size:40px;z-index:10;">😭</span>
+    <span class="ball" data-x="218" data-y="86" data-size="82" style="width:82px;height:82px;font-size:40px;z-index:9;">🎁</span>
+    <span class="ball" data-x="298" data-y="94" data-size="82" style="width:82px;height:82px;font-size:40px;z-index:8;">😆</span>
+    <span class="ball" data-x="20" data-y="150" data-size="80" style="width:80px;height:80px;font-size:38px;z-index:7;">😔</span>
+    <span class="ball" data-x="95" data-y="160" data-size="80" style="width:80px;height:80px;font-size:38px;z-index:6;">😪</span>
+    <span class="ball" data-x="170" data-y="148" data-size="80" style="width:80px;height:80px;font-size:38px;z-index:5;">😱</span>
+    <span class="ball" data-x="245" data-y="162" data-size="80" style="width:80px;height:80px;font-size:38px;z-index:4;">😳</span>
+    <span class="ball" data-x="320" data-y="152" data-size="80" style="width:80px;height:80px;font-size:38px;z-index:3;">😮</span>
   </div>
   <button class="cover-enter" id="coverEnter">进入首页 →</button>
-  <p class="cover-foot">打开摄像头即可实时识别 · 画面只在本地处理，不上传服务器</p>
+  <p class="cover-foot">拖动小球可以甩出去 · 打开摄像头即可实时识别，画面只在本地处理<button class="cover-reset" id="coverReset" type="button">↺ 重新堆叠</button></p>
 </div>
 <div class="wrap">
   <header>
@@ -529,6 +539,152 @@ $("btnAnalyze").onclick = async () => {
     $("btnAnalyze").disabled = false;
   }
 };
+
+/* 封面表情圆球：拖拽 + 抛掷 + 碰撞物理 */
+(function initCoverBalls() {
+  const anchor = $("ballAnchor"), pile = $("ballPile");
+  const els = [...pile.querySelectorAll(".ball")];
+  if (!anchor || !els.length) return;
+  const k = Math.min(1, anchor.getBoundingClientRect().width / 420);
+  const balls = els.map(el => {
+    const size = Number(el.dataset.size) * k;
+    el.style.width = size + "px";
+    el.style.height = size + "px";
+    el.style.fontSize = (Number(el.dataset.size) * 0.48 * k) + "px";
+    return {
+      el, r: size / 2,
+      ix: Number(el.dataset.x) * k, iy: Number(el.dataset.y) * k,
+      z: Number(el.style.zIndex) || 5,
+      x: 0, y: 0, vx: 0, vy: 0, dragging: false,
+      px: 0, py: 0, pt: 0, offX: 0, offY: 0, holdStart: 0
+    };
+  });
+  let topZ = 30, active = true, lastT = performance.now();
+
+  function bounds() {
+    const a = anchor.getBoundingClientRect();
+    return {
+      left: Math.max(6, a.left - 46),
+      right: Math.min(window.innerWidth - 6, a.right + 46),
+      top: 6,
+      bottom: a.bottom
+    };
+  }
+  function placeInitial() {
+    const a = anchor.getBoundingClientRect();
+    balls.forEach(b => {
+      b.x = a.left + b.ix + b.r;
+      b.y = a.top + b.iy + b.r;
+      b.vx = 0; b.vy = 0; b.dragging = false;
+      b.el.classList.remove("dragging");
+      b.el.style.zIndex = b.z;
+    });
+  }
+  placeInitial();
+
+  balls.forEach(b => {
+    const el = b.el;
+    el.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      b.dragging = true;
+      b.holdStart = performance.now();
+      b.px = e.clientX; b.py = e.clientY; b.pt = b.holdStart;
+      b.vx = 0; b.vy = 0;
+      b.offX = b.x - e.clientX; b.offY = b.y - e.clientY;
+      el.classList.add("dragging");
+      el.style.zIndex = ++topZ;
+    });
+    el.addEventListener("pointermove", e => {
+      if (!b.dragging) return;
+      const now = performance.now();
+      const dt = Math.max(4, now - b.pt);
+      const nvx = (e.clientX - b.px) / dt * 16.667;
+      const nvy = (e.clientY - b.py) / dt * 16.667;
+      b.vx = b.vx * 0.35 + nvx * 0.65;
+      b.vy = b.vy * 0.35 + nvy * 0.65;
+      b.px = e.clientX; b.py = e.clientY; b.pt = now;
+      b.x = e.clientX + b.offX;
+      b.y = e.clientY + b.offY;
+    });
+    const release = () => {
+      if (!b.dragging) return;
+      b.dragging = false;
+      el.classList.remove("dragging");
+      const held = performance.now() - b.holdStart;
+      const boost = held > 90 ? 0.25 : 1.18;
+      b.vx = Math.max(-34, Math.min(34, b.vx * boost));
+      b.vy = Math.max(-34, Math.min(34, b.vy * boost));
+    };
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointercancel", release);
+    el.addEventListener("lostpointercapture", release);
+  });
+
+  function tick(now) {
+    if (!active) return;
+    const dt = Math.min(2, (now - lastT) / 16.667);
+    lastT = now;
+    const bd = bounds();
+    const g = 0.62 * dt, air = Math.pow(0.996, dt);
+
+    for (const b of balls) {
+      if (b.dragging) continue;
+      b.vy += g;
+      b.vx *= air; b.vy *= air;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.x - b.r < bd.left) { b.x = bd.left + b.r; b.vx = Math.abs(b.vx) * 0.62; }
+      if (b.x + b.r > bd.right) { b.x = bd.right - b.r; b.vx = -Math.abs(b.vx) * 0.62; }
+      if (b.y - b.r < bd.top) { b.y = bd.top + b.r; b.vy = Math.abs(b.vy) * 0.55; }
+      if (b.y + b.r > bd.bottom) {
+        b.y = bd.bottom - b.r;
+        b.vy = -Math.abs(b.vy) * 0.50;
+        b.vx *= 0.90;
+        if (Math.abs(b.vy) < 0.8) b.vy = 0;
+      }
+    }
+    for (let iter = 0; iter < 2; iter++) {
+      for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) {
+          const A = balls[i], B = balls[j];
+          let dx = B.x - A.x, dy = B.y - A.y;
+          let d = Math.hypot(dx, dy);
+          const minD = A.r + B.r - 1;
+          if (d >= minD) continue;
+          if (d < 0.01) { dx = 0.01; dy = 0.01; d = 0.014; }
+          const nx = dx / d, ny = dy / d, overlap = minD - d;
+          const fa = A.dragging ? 0 : (B.dragging ? 1 : 0.5);
+          const fb = B.dragging ? 0 : (A.dragging ? 1 : 0.5);
+          A.x -= nx * overlap * fa; A.y -= ny * overlap * fa;
+          B.x += nx * overlap * fb; B.y += ny * overlap * fb;
+          const vn = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
+          if (vn < 0) {
+            const imp = -(1 + 0.42) * vn / 2;
+            if (!A.dragging) { A.vx -= imp * nx; A.vy -= imp * ny; }
+            if (!B.dragging) { B.vx += imp * nx; B.vy += imp * ny; }
+          }
+        }
+      }
+    }
+    for (const b of balls) {
+      if (!b.dragging && Math.abs(b.vx) < 0.05 && Math.abs(b.vy) < 0.05) { b.vx = 0; b.vy = 0; }
+      b.el.style.transform = `translate(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px)`;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  $("coverReset").onclick = placeInitial;
+  window.addEventListener("resize", () => {
+    const bd = bounds();
+    balls.forEach(b => {
+      b.x = Math.max(bd.left + b.r, Math.min(bd.right - b.r, b.x));
+      b.y = Math.max(bd.top + b.r, Math.min(bd.bottom - b.r, b.y));
+    });
+  });
+  window.__coverBalls = balls;
+})();
 
 $("coverEnter").onclick = () => {
   const c = $("cover");
