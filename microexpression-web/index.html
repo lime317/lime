@@ -148,15 +148,115 @@
                 0 18px 34px rgba(2,132,199,.3), inset 0 -7px 14px rgba(2,132,199,.14);
   }
   .cover-kicker, .cover-title, .cover-sub, .cover-foot { pointer-events: none; }
-  .cover-enter, .cover-reset { position: relative; z-index: 5; }
+  .cover-actions, .cover-reset { position: relative; z-index: 5; }
+  .cover-actions { display: flex; align-items: center; gap: 14px; }
   .cover-enter {
     background: linear-gradient(90deg, #0ea5e9 0%, #0284c7 100%); color: #fff;
     border: none; border-radius: 999px; padding: 13px 42px; font-size: 15px; font-weight: 600;
     cursor: pointer; box-shadow: 0 8px 22px rgba(2,132,199,.28);
     transition: transform .2s ease, box-shadow .2s ease;
   }
-  .cover-enter:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(2,132,199,.34); border: none; }
+  .cover-enter:hover:not(:disabled) { transform: translateY(-2px); background: linear-gradient(90deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 12px 26px rgba(2,132,199,.34); border: none; }
+  .cover-register {
+    background: rgba(255,255,255,.92); color: #0277b5;
+    border: 1.5px solid #56bee8; border-radius: 999px; padding: 12px 34px; font-size: 15px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(2,132,199,.12);
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .cover-register:hover { transform: translateY(-2px); background: #ffffff; box-shadow: 0 10px 24px rgba(2,132,199,.20); }
   .cover-foot { font-size: 11px; color: var(--muted); margin: 0; text-align: center; }
+
+  /* 注册 / 登录界面（独立全屏视图） */
+  .auth-view {
+    position: fixed; inset: 0; z-index: 200; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px 20px; overflow-y: auto;
+    background: radial-gradient(900px 520px at 50% 4%, #c7eeff 0%, transparent 65%),
+                radial-gradient(700px 420px at 85% 90%, #d9f4ff 0%, transparent 60%),
+                linear-gradient(180deg, #eaf8ff 0%, #f5fcff 55%, #dff3fd 100%);
+    animation: authIn .38s ease both;
+  }
+  .auth-view.show { display: flex; }
+  @keyframes authIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .auth-back {
+    position: absolute; top: 22px; left: 24px; z-index: 2;
+    background: rgba(255,255,255,.88); border: 1px solid #bae2f5; color: #0277b5;
+    border-radius: 999px; padding: 7px 15px; font-size: 12px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(14,116,171,.08);
+  }
+  .auth-back:hover { background: #ffffff; border-color: #56bee8; }
+  .auth-card {
+    width: 100%; max-width: 412px; background: rgba(255,255,255,.96);
+    border: 1px solid #bae2f5; border-radius: 20px; padding: 30px 32px 26px;
+    box-shadow: 0 22px 60px rgba(14,116,171,.16), 0 4px 16px rgba(14,116,171,.06);
+  }
+  .auth-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+  .auth-logo {
+    width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); font-size: 22px; line-height: 1;
+    box-shadow: 0 6px 14px rgba(2,132,199,.24);
+  }
+  .auth-brand-name { font-size: 17px; font-weight: 700; color: #0b4d6b; letter-spacing: -.01em; }
+  .auth-title { font-size: 24px; font-weight: 700; margin: 14px 0 4px; text-align: center; color: #0b4d6b; }
+  .auth-sub { font-size: 12px; color: var(--muted); text-align: center; margin: 0 0 20px; }
+  .auth-tabs { display: flex; background: #e6f5fd; border: 1px solid #c9e9f8; border-radius: 12px; padding: 4px; margin-bottom: 20px; }
+  .auth-tab {
+    flex: 1; border: none; background: transparent; color: #4d87a4; font-size: 13px; font-weight: 600;
+    padding: 9px 0; border-radius: 9px; cursor: pointer; transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  .auth-tab:hover { background: transparent; border: none; }
+  .auth-tab.active { background: #ffffff; color: #0284c7; box-shadow: 0 2px 8px rgba(2,132,199,.14); }
+  .auth-field { margin-bottom: 14px; }
+  .auth-field label { display: block; font-size: 12px; font-weight: 600; color: #1e5c76; margin-bottom: 6px; }
+  .auth-input-wrap { position: relative; }
+  .auth-input {
+    width: 100%; font-size: 13px; padding: 11px 14px; border-radius: 10px;
+    border: 1px solid #bae2f5; background: #f7fcff; color: var(--text); outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .auth-input:focus { border-color: #38bdf8; background: #ffffff; box-shadow: 0 0 0 3px rgba(56,189,248,.18); }
+  .auth-input::placeholder { color: #93b9cc; }
+  .auth-input.has-eye { padding-right: 42px; }
+  .auth-eye {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border: none; background: transparent; border-radius: 6px;
+    font-size: 14px; color: #5c8ea6; cursor: pointer; padding: 0;
+  }
+  .auth-eye:hover { background: #e6f5fd; border: none; }
+  .auth-options { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 2px 0 16px; }
+  .auth-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e5c76; }
+  .auth-options input { width: auto; margin: 0; }
+  .auth-msg { display: none; font-size: 12px; padding: 9px 12px; border-radius: 9px; margin-bottom: 14px; line-height: 1.5; }
+  .auth-msg.show { display: block; }
+  .auth-msg.err { color: #b02a47; background: #fff1f4; border: 1px solid #f6c2cd; }
+  .auth-msg.ok { color: #0b8f7b; background: #eafaf6; border: 1px solid #a8e6d9; }
+  .auth-submit {
+    width: 100%; border: none; border-radius: 11px; padding: 12px 16px; font-size: 14px; font-weight: 600; color: #fff;
+    background: linear-gradient(90deg, #0ea5e9 0%, #0284c7 100%);
+    box-shadow: 0 8px 20px rgba(2,132,199,.26); cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .auth-submit:hover:not(:disabled) { transform: translateY(-1px); background: linear-gradient(90deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 12px 24px rgba(2,132,199,.34); border: none; }
+  .auth-submit:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+  .auth-switch { text-align: center; font-size: 12px; color: var(--muted); margin: 16px 0 0; }
+  .auth-switch a { color: #0277b5; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .auth-switch a:hover { text-decoration: underline; }
+  .auth-guest {
+    display: block; width: 100%; text-align: center; margin-top: 10px;
+    background: transparent; border: none; color: #5c8ea6; font-size: 12px; cursor: pointer; padding: 6px;
+  }
+  .auth-guest:hover { color: #0284c7; background: transparent; border: none; text-decoration: underline; }
+  .auth-note { font-size: 11px; color: #83aec3; text-align: center; margin: 14px 0 0; line-height: 1.5; }
+  .user-box { display: flex; align-items: center; gap: 8px; }
+  .user-chip {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #0f5e80;
+    background: rgba(255,255,255,.85); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px 4px 5px;
+  }
+  .user-avatar {
+    width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .btn-logout { font-size: 11px; padding: 5px 10px; border-radius: 8px; }
   .cover-reset {
     background: rgba(255,255,255,.9); border: 1px solid #bae2f5; color: #0277b5;
     border-radius: 999px; padding: 5px 12px; font-size: 11px; margin-left: 8px;
@@ -189,16 +289,70 @@
     <span class="ball" data-x="245" data-y="162" data-size="80" style="width:80px;height:80px;font-size:38px;z-index:4;">😳</span>
     <span class="ball" data-x="320" data-y="152" data-size="80" style="width:80px;height:80px;font-size:38px;z-index:3;">😮</span>
   </div>
-  <button class="cover-enter" id="coverEnter">进入首页 →</button>
+  <div class="cover-actions">
+    <button class="cover-enter" id="coverLogin" type="button">登录</button>
+    <button class="cover-register" id="coverRegister" type="button">注册</button>
+  </div>
   <p class="cover-foot">拖动小球可以甩出去 · 双击小球放礼花 · 打开摄像头即可实时识别，画面只在本地处理<button class="cover-reset" id="coverReset" type="button">↺ 重新堆叠</button></p>
 </div>
+
+<div class="auth-view" id="authView" aria-hidden="true">
+  <button class="auth-back" id="authBack" type="button">← 返回封面</button>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="auth-logo">😊</span>
+      <span class="auth-brand-name">微表情 · 心情识别助手</span>
+    </div>
+    <h2 class="auth-title" id="authTitle">欢迎回来</h2>
+    <p class="auth-sub" id="authSub">登录后即可开启实时心情识别</p>
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" id="tabLogin" type="button" data-mode="login">登录</button>
+      <button class="auth-tab" id="tabRegister" type="button" data-mode="register">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="auth-field">
+        <label for="authUser">用户名</label>
+        <div class="auth-input-wrap">
+          <input class="auth-input" id="authUser" name="username" type="text" autocomplete="username" placeholder="请输入 2–16 位用户名" maxlength="16">
+        </div>
+      </div>
+      <div class="auth-field">
+        <label for="authPass">密码</label>
+        <div class="auth-input-wrap">
+          <input class="auth-input has-eye" id="authPass" name="password" type="password" autocomplete="current-password" placeholder="请输入至少 6 位密码" maxlength="64">
+          <button class="auth-eye" id="authEye" type="button" title="显示 / 隐藏密码">👁</button>
+        </div>
+      </div>
+      <div class="auth-field" id="authConfirmField" style="display:none;">
+        <label for="authPass2">确认密码</label>
+        <div class="auth-input-wrap">
+          <input class="auth-input has-eye" id="authPass2" name="password2" type="password" autocomplete="new-password" placeholder="请再次输入密码" maxlength="64">
+          <button class="auth-eye" id="authEye2" type="button" title="显示 / 隐藏密码">👁</button>
+        </div>
+      </div>
+      <div class="auth-options" id="authOptions">
+        <label><input type="checkbox" id="authRemember" checked> 记住登录状态</label>
+        <span id="authHint">本地账号 · 不会上传</span>
+      </div>
+      <div class="auth-msg" id="authMsg"></div>
+      <button class="auth-submit" id="authSubmit" type="submit">登录并进入 →</button>
+    </form>
+    <p class="auth-switch" id="authSwitch">还没有账号？<a id="authSwitchLink" href="javascript:void(0)">立即注册</a></p>
+    <button class="auth-guest" id="authGuest" type="button">暂不登录，直接体验 →</button>
+    <p class="auth-note">账号信息仅保存在当前浏览器本地，用于演示注册登录流程，不连接服务器、不上传摄像头画面。</p>
+  </div>
+</div>
+
 <div class="wrap">
   <header>
     <div>
       <h1>微表情 · 心情识别助手</h1>
       <p class="sub">浏览器端实时人脸检测与表情识别 · 画面只在本地处理，不上传服务器</p>
     </div>
-    <a class="top-link" href="demo.html">查看功能介绍</a>
+    <div class="user-box">
+      <a class="top-link" href="demo.html">查看功能介绍</a>
+      <div id="userBox"></div>
+    </div>
   </header>
 
   <div class="status-bar">
@@ -855,9 +1009,9 @@ $("btnAnalyze").onclick = async () => {
       b.el.style.transform = `translate(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px)`;
     }
     drawFx(dt);
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  let rafId = requestAnimationFrame(tick);
 
   $("coverReset").onclick = placeInitial;
   window.addEventListener("resize", () => {
@@ -869,13 +1023,183 @@ $("btnAnalyze").onclick = async () => {
     });
   });
   window.__coverBalls = balls;
+  window.__coverControl = {
+    pause() { active = false; cancelAnimationFrame(rafId); },
+    resume() { if (!active) { active = true; lastT = performance.now(); rafId = requestAnimationFrame(tick); } },
+    reset: placeInitial
+  };
 })();
 
-$("coverEnter").onclick = () => {
+/* ================= 注册 / 登录界面 ================= */
+const AUTH_USERS_KEY = "me_auth_users_v1";
+const AUTH_SESSION_KEY = "me_auth_session_v1";
+let authMode = "login";
+
+function readUsers() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+function writeUsers(arr) {
+  try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(arr)); } catch (_) {}
+}
+async function hashPassword(pwd, salt) {
+  const raw = salt + "::" + pwd;
+  if (window.crypto && crypto.subtle && window.isSecureContext) {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return "sha256:" + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch (_) {}
+  }
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "fnv:" + (h >>> 0).toString(16);
+}
+function getSession() {
+  try {
+    return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || sessionStorage.getItem(AUTH_SESSION_KEY) || "null");
+  } catch (_) { return null; }
+}
+function setSession(name, remember) {
+  const val = JSON.stringify({ name, ts: Date.now() });
+  try {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    (remember ? localStorage : sessionStorage).setItem(AUTH_SESSION_KEY, val);
+  } catch (_) {}
+}
+function clearSession() {
+  try { localStorage.removeItem(AUTH_SESSION_KEY); sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function renderUserBox() {
+  const s = getSession();
+  if (s && s.name) {
+    const initial = escapeHtml(s.name.trim().slice(0, 1).toUpperCase());
+    $("userBox").innerHTML =
+      '<span class="user-chip"><span class="user-avatar">' + initial + '</span>' +
+      escapeHtml(s.name) + '</span>' +
+      '<button class="top-link btn-logout" id="btnLogout" type="button">退出登录</button>';
+    $("btnLogout").onclick = () => {
+      clearSession();
+      stopCamera();
+      $("video").style.display = "none";
+      $("stageMsg").classList.remove("hidden");
+      $("camStatus").textContent = "未开启";
+      $("btnAnalyze").disabled = true;
+      renderUserBox();
+      showCover();
+    };
+  } else {
+    $("userBox").innerHTML = '<button class="top-link" id="btnOpenAuth" type="button">登录 / 注册</button>';
+    $("btnOpenAuth").onclick = () => showAuth("login");
+  }
+}
+function showAuthMsg(text, type) {
+  const el = $("authMsg");
+  el.className = "auth-msg show " + (type || "err");
+  el.textContent = text;
+}
+function clearAuthMsg() { $("authMsg").className = "auth-msg"; $("authMsg").textContent = ""; }
+function setAuthMode(mode) {
+  authMode = mode;
+  const reg = mode === "register";
+  $("tabLogin").classList.toggle("active", !reg);
+  $("tabRegister").classList.toggle("active", reg);
+  $("authTitle").textContent = reg ? "创建账号" : "欢迎回来";
+  $("authSub").textContent = reg ? "注册后即可开启实时心情识别" : "登录后即可开启实时心情识别";
+  $("authConfirmField").style.display = reg ? "block" : "none";
+  $("authSubmit").textContent = reg ? "注册并进入 →" : "登录并进入 →";
+  $("authSwitch").innerHTML = reg
+    ? '已有账号？<a id="authSwitchLink" href="javascript:void(0)">去登录</a>'
+    : '还没有账号？<a id="authSwitchLink" href="javascript:void(0)">立即注册</a>';
+  $("authSwitchLink").onclick = () => { clearAuthMsg(); setAuthMode(reg ? "login" : "register"); $("authUser").focus(); };
+  $("authPass").autocomplete = reg ? "new-password" : "current-password";
+  $("authPass2").value = "";
+  clearAuthMsg();
+}
+function showAuth(mode) {
+  $("cover").style.display = "none";
+  $("authView").classList.add("show");
+  $("authView").setAttribute("aria-hidden", "false");
+  setAuthMode(mode || "login");
+  setTimeout(() => $("authUser").focus(), 60);
+}
+function showCover() {
+  $("authView").classList.remove("show");
+  $("authView").setAttribute("aria-hidden", "true");
   const c = $("cover");
+  c.classList.remove("leaving");
+  c.style.display = "flex";
+  if (window.__coverControl) window.__coverControl.resume();
+}
+function enterHome() {
+  const c = $("cover");
+  $("authView").classList.remove("show");
+  $("authView").setAttribute("aria-hidden", "true");
+  if (window.__coverControl) window.__coverControl.pause();
   c.classList.add("leaving");
+  renderUserBox();
   setTimeout(() => { c.style.display = "none"; }, 560);
+}
+
+$("coverLogin").onclick = () => showAuth("login");
+$("coverRegister").onclick = () => showAuth("register");
+$("authBack").onclick = showCover;
+$("tabLogin").onclick = () => setAuthMode("login");
+$("tabRegister").onclick = () => setAuthMode("register");
+$("authGuest").onclick = () => { clearSession(); enterHome(); };
+function toggleEye(btnId, inputId) {
+  const btn = $(btnId), inp = $(inputId);
+  btn.onclick = () => {
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    btn.textContent = show ? "🙈" : "👁";
+    inp.focus();
+  };
+}
+toggleEye("authEye", "authPass");
+toggleEye("authEye2", "authPass2");
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  clearAuthMsg();
+  const name = $("authUser").value.trim();
+  const pwd = $("authPass").value;
+  const pwd2 = $("authPass2").value;
+  const remember = $("authRemember").checked;
+  if (!/^[\u4e00-\u9fa5A-Za-z0-9_-]{2,16}$/.test(name)) {
+    return showAuthMsg("用户名需为 2–16 位中文、字母、数字、下划线或连字符。", "err");
+  }
+  if (pwd.length < 6) return showAuthMsg("密码长度至少为 6 位。", "err");
+  if (authMode === "register") {
+    if (pwd !== pwd2) return showAuthMsg("两次输入的密码不一致，请重新确认。", "err");
+    const users = readUsers();
+    if (users.some(u => u.name.toLowerCase() === name.toLowerCase())) {
+      return showAuthMsg("该用户名已被注册，请换一个或直接登录。", "err");
+    }
+    const salt = String(Date.now()) + Math.random().toString(36).slice(2);
+    users.push({ name, salt, hash: await hashPassword(pwd, salt), created: Date.now() });
+    writeUsers(users);
+    setSession(name, remember);
+    showAuthMsg("注册成功，正在进入首页…", "ok");
+    $("authSubmit").disabled = true;
+    setTimeout(() => { $("authSubmit").disabled = false; enterHome(); }, 320);
+  } else {
+    const users = readUsers();
+    const u = users.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!u) return showAuthMsg("账号不存在，请先注册，或点下方「立即注册」。", "err");
+    const hash = await hashPassword(pwd, u.salt || "");
+    if (hash !== u.hash) return showAuthMsg("密码不正确，请重新输入。", "err");
+    setSession(u.name, remember);
+    showAuthMsg("登录成功，正在进入首页…", "ok");
+    $("authSubmit").disabled = true;
+    setTimeout(() => { $("authSubmit").disabled = false; enterHome(); }, 320);
+  }
 };
+renderUserBox();
 
 navigator.mediaDevices.addEventListener("devicechange", () => { listCameras().catch(() => {}); });
 initEngines();
