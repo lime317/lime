@@ -7,20 +7,23 @@
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
   :root {
-    --bg: #0e1119;
-    --surface: #151b26;
-    --surface-2: #1b2331;
-    --border: #2a3446;
-    --text: #e6e9f0;
-    --muted: #8fa0bb;
-    --accent: #2c62ff;
-    --accent-hover: #3d72ff;
-    --radius: 12px;
+    --bg: #124a63;
+    --surface: #ffffff;
+    --surface-2: #e6f5fd;
+    --border: #bae2f5;
+    --text: #124a63;
+    --muted: #5c8ea6;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(14, 116, 171, .10);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: radial-gradient(1100px 600px at 12% -10%, #c6edff 0%, transparent 60%),
+                linear-gradient(180deg, #eaf8ff 0%, #f3fbff 58%, #e5f6fd 100%);
+    background-attachment: fixed;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     line-height: 1.6;
@@ -32,9 +35,9 @@
     display: inline-block;
     font-size: 12px;
     letter-spacing: .08em;
-    color: #86a8ff;
-    background: rgba(44, 98, 255, .14);
-    border: 1px solid rgba(44, 98, 255, .3);
+    color: #0277b5;
+    background: rgba(2,132,199,.10);
+    border: 1px solid rgba(2,132,199,.35);
     border-radius: 999px;
     padding: 4px 12px;
     margin-bottom: 14px;
@@ -56,6 +59,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
+    box-shadow: var(--shadow);
   }
   .app-bar {
     display: flex; align-items: center; gap: 10px;
@@ -63,15 +67,15 @@
     border-bottom: 1px solid var(--border);
     font-size: 13px; color: var(--muted);
   }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
-  .dot.y { background: #febc2e; }
-  .dot.g { background: #28c840; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #7dd3fc; }
+  .dot.y { background: #38bdf8; }
+  .dot.g { background: #0284c7; }
   .app-body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; padding: 16px; }
   @media (max-width: 780px) { .app-body { grid-template-columns: 1fr; } }
 
   .camera-box {
     position: relative; height: 340px; border-radius: 10px;
-    background: radial-gradient(circle at 50% 42%, #243249 0%, #101622 72%);
+    background: radial-gradient(circle at 50% 42%, #d7f1fc 0%, #eefaff 72%);
     border: 1px solid var(--border);
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
@@ -80,24 +84,24 @@
   .face-rect {
     position: absolute; left: 50%; top: 50%;
     width: 172px; height: 206px; transform: translate(-50%, -50%);
-    border: 2px solid #3ae374; border-radius: 10px;
-    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+    border: 2px solid #38bdf8; border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(2,132,199,.18);
   }
   .face-rect::after {
     content: "FACE  98%";
     position: absolute; top: -24px; left: -2px;
-    background: #3ae374; color: #0e1119;
+    background: #0284c7; color: #ffffff;
     font-size: 11px; font-weight: 600;
     padding: 2px 7px; border-radius: 4px;
   }
   .cam-overlay {
     position: absolute; left: 12px; bottom: 10px;
-    font-size: 12px; color: #b9c7de; font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px; color: #5c8ea6; font-family: ui-monospace, Consolas, monospace;
   }
   .cam-badge {
     position: absolute; right: 10px; top: 10px;
     font-size: 11px; color: var(--muted);
-    background: rgba(14,17,25,.72); border: 1px solid var(--border);
+    background: rgba(255,255,255,.82); border: 1px solid var(--border);
     padding: 3px 8px; border-radius: 6px;
   }
   .cam-row {
@@ -109,9 +113,9 @@
     background: var(--surface-2); border: 1px solid var(--border);
     border-radius: 7px; padding: 6px 10px; cursor: pointer;
   }
-  button:hover:not(:disabled) { border-color: #4d6bb5; }
+  button:hover:not(:disabled) { border-color: #56bee8; }
   button:disabled { opacity: .5; cursor: not-allowed; }
-  .status { margin-left: auto; color: #3ae374; }
+  .status { margin-left: auto; color: #38bdf8; }
 
   .right { display: flex; flex-direction: column; gap: 12px; }
   .panel {
@@ -139,9 +143,9 @@
   .auto-row input[type="number"] { width: 58px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 5px 6px; font-size: 12px; }
   .history { flex: 1; min-height: 130px; max-height: 190px; overflow-y: auto; font-size: 12px; }
   .history-title { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
-  .h-item { padding: 7px 0; border-bottom: 1px solid rgba(42,52,70,.6); color: #c9d3e4; }
+  .h-item { padding: 7px 0; border-bottom: 1px solid rgba(120,190,225,.38); color: #1e5c76; }
   .h-item:last-child { border-bottom: none; }
-  .h-time { color: #6f81a0; font-family: ui-monospace, Consolas, monospace; margin-right: 6px; }
+  .h-time { color: #6ea5be; font-family: ui-monospace, Consolas, monospace; margin-right: 6px; }
   .h-detail { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
 
   /* 卡片区 */
@@ -153,18 +157,18 @@
   .card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
   .card p { margin: 0; font-size: 13px; color: var(--muted); }
   .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 5px; margin-bottom: 10px; }
-  .badge.blue { background: rgba(44,98,255,.16); color: #86a8ff; }
-  .badge.amber { background: rgba(255,176,32,.14); color: #ffc266; }
+  .badge.blue { background: rgba(2,132,199,.12); color: #0277b5; }
+  .badge.amber { background: rgba(217,119,6,.10); color: #c4740a; }
   .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
   .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
   .metric .v { font-size: 24px; font-weight: 600; line-height: 1.2; }
   .metric .l { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  ol.steps { padding-left: 20px; margin: 0; font-size: 14px; color: #c9d3e4; }
+  ol.steps { padding-left: 20px; margin: 0; font-size: 14px; color: #1e5c76; }
   ol.steps li { margin-bottom: 10px; }
   code {
     font-family: ui-monospace, Consolas, monospace; font-size: 12px;
     background: var(--surface-2); border: 1px solid var(--border);
-    padding: 2px 6px; border-radius: 5px; color: #b8ccff;
+    padding: 2px 6px; border-radius: 5px; color: #bae2f5;
   }
   .note {
     margin-top: 28px; font-size: 12px; color: var(--muted);
@@ -291,16 +295,16 @@
 
 <script>
 const MOODS = [
-  { mood: "开心", emoji: "😄", conf: 91, color: "#3ae374", detail: "嘴角明显上扬，眼周放松，整体呈现愉悦状态。" },
-  { mood: "平静", emoji: "🙂", conf: 88, color: "#5ac8fa", detail: "面部肌肉自然放松，无明显情绪起伏，状态稳定。" },
-  { mood: "专注", emoji: "🧐", conf: 84, color: "#ffc266", detail: "眉心略微收紧，视线集中，注意力处于较高水平。" },
-  { mood: "惊讶", emoji: "😮", conf: 79, color: "#a29bfe", detail: "眉部上抬、眼部张开，出现短时惊讶反应。" },
-  { mood: "放松", emoji: "😌", conf: 86, color: "#3ae374", detail: "眼睑柔和、嘴角微抬，呈现舒适松弛的表情。" }
+  { mood: "开心", emoji: "😄", conf: 91, color: "#38bdf8", detail: "嘴角明显上扬，眼周放松，整体呈现愉悦状态。" },
+  { mood: "平静", emoji: "🙂", conf: 88, color: "#0ea5e9", detail: "面部肌肉自然放松，无明显情绪起伏，状态稳定。" },
+  { mood: "专注", emoji: "🧐", conf: 84, color: "#c4740a", detail: "眉心略微收紧，视线集中，注意力处于较高水平。" },
+  { mood: "惊讶", emoji: "😮", conf: 79, color: "#6366f1", detail: "眉部上抬、眼部张开，出现短时惊讶反应。" },
+  { mood: "放松", emoji: "😌", conf: 86, color: "#38bdf8", detail: "眼睑柔和、嘴角微抬，呈现舒适松弛的表情。" }
 ];
 const DEEP = [
-  { mood: "开心", emoji: "😄", conf: 94, color: "#3ae374", detail: "观察到嘴角上扬与脸颊轻微隆起，属于自然微笑；眼神柔和，整体情绪积极，置信度较高。" },
-  { mood: "专注", emoji: "🧐", conf: 87, color: "#ffc266", detail: "眉头轻微内收、目光稳定聚焦于镜头前方，未出现明显疲惫或分心特征，判断为专注状态。" },
-  { mood: "平静", emoji: "🙂", conf: 90, color: "#5ac8fa", detail: "五官分布均衡，无显著性变化，表情中性偏温和，符合平静放松的观察结论。" }
+  { mood: "开心", emoji: "😄", conf: 94, color: "#38bdf8", detail: "观察到嘴角上扬与脸颊轻微隆起，属于自然微笑；眼神柔和，整体情绪积极，置信度较高。" },
+  { mood: "专注", emoji: "🧐", conf: 87, color: "#c4740a", detail: "眉头轻微内收、目光稳定聚焦于镜头前方，未出现明显疲惫或分心特征，判断为专注状态。" },
+  { mood: "平静", emoji: "🙂", conf: 90, color: "#0ea5e9", detail: "五官分布均衡，无显著性变化，表情中性偏温和，符合平静放松的观察结论。" }
 ];
 let idx = 0, deepIdx = 0, autoTimer = null, busy = false, firstEntry = true;
 const $ = id => document.getElementById(id);
@@ -335,7 +339,7 @@ $("btnAnalyze").onclick = () => {
   $("btnAnalyze").disabled = true;
   $("btnAnalyze").textContent = "深度分析中…";
   $("mood").textContent = "深度分析中…";
-  $("mood").style.color = "#e6e9f0";
+  $("mood").style.color = "#124a63";
   $("detail").textContent = "qwen2.5-VL 正在观察你的表情（演示已加速；真实 CPU 推理约 30 秒）";
   setTimeout(() => {
     deepIdx = (deepIdx + 1) % DEEP.length;
@@ -351,7 +355,7 @@ $("autoCheck").onchange = () => {
     if (autoTimer) clearInterval(autoTimer);
     autoTimer = null;
     $("mood").textContent = "实时识别已关闭";
-    $("mood").style.color = "#e6e9f0";
+    $("mood").style.color = "#124a63";
     $("conf").textContent = "置信度: --";
     $("detail").textContent = "勾选「实时识别」恢复连续识别，或点击「深度分析」手动触发。";
   }
