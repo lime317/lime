@@ -185,39 +185,62 @@
     box-shadow: 0 4px 12px rgba(14,116,171,.08);
   }
   .auth-back:hover { background: #ffffff; border-color: #56bee8; }
-  .auth-stage {
-    position: relative; width: min(700px, 92vw, 86vh); aspect-ratio: 1 / 1;
-    display: flex; align-items: center; justify-content: center;
+  .auth-scaler {
+    position: relative; flex: none;
+    width: calc(520px * var(--auth-scale, 1)); height: calc(520px * var(--auth-scale, 1));
   }
-  .auth-ring, .auth-ring.glow {
+  .auth-stage {
+    position: absolute; top: 0; left: 0; width: 520px; height: 520px;
+    display: flex; align-items: center; justify-content: center;
+    transform: scale(var(--auth-scale, 1)); transform-origin: top left;
+  }
+  .auth-ring, .auth-ring.glow, .auth-ring.dash {
     position: absolute; border-radius: 50%; pointer-events: none;
   }
-  .auth-ring {
-    inset: -5px;
-    background: conic-gradient(from 0deg, #38bdf8 0%, #0284c7 18%, #7dd3fc 36%, #0ea5e9 54%, #bae6fd 72%, #38bdf8 100%);
-    animation: authSpin 5.5s linear infinite;
-    box-shadow: 0 0 0 1px rgba(255,255,255,.6);
+  /* 底环：淡蓝细线 */
+  .auth-ring.base {
+    inset: -3px; border: 1.5px solid rgba(56,189,248,.32);
   }
+  /* 流动亮弧：高亮光带沿圆周快速跑动 */
+  .auth-ring {
+    inset: -3px;
+    background: conic-gradient(from 0deg,
+      rgba(56,189,248,0) 0deg, rgba(56,189,248,0) 225deg,
+      rgba(56,189,248,.35) 265deg, rgba(125,211,252,.95) 295deg,
+      #ffffff 315deg, #38bdf8 335deg, rgba(56,189,248,0) 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+    animation: authSpin 2.6s linear infinite;
+  }
+  /* 光晕：跟随亮弧同步绕圈 */
   .auth-ring.glow {
-    inset: -16px;
-    background: conic-gradient(from 0deg, rgba(56,189,248,.65) 0%, rgba(2,132,199,.08) 25%, rgba(125,211,252,.7) 50%, rgba(2,132,199,.08) 75%, rgba(56,189,248,.65) 100%);
-    filter: blur(14px); opacity: .85;
-    animation: authSpin 8s linear infinite reverse;
+    inset: -9px;
+    background: conic-gradient(from 0deg,
+      rgba(56,189,248,0) 0deg, rgba(56,189,248,0) 225deg,
+      rgba(56,189,248,.28) 265deg, rgba(125,211,252,.75) 295deg,
+      rgba(255,255,255,.95) 315deg, rgba(14,165,233,.75) 340deg, rgba(56,189,248,0) 360deg);
+    filter: blur(9px); opacity: .9;
+    animation: authSpin 2.6s linear infinite;
+  }
+  /* 旋转虚线环 */
+  .auth-ring.dash {
+    inset: -10px; border: 1.5px dashed rgba(2,132,199,.38);
+    animation: authSpin 16s linear infinite reverse;
   }
   @keyframes authSpin { to { transform: rotate(360deg); } }
   .auth-card {
     position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 50%;
     background: radial-gradient(circle at 50% 26%, #ffffff 0%, #f7fcff 68%, #e7f6ff 100%);
     border: 2px solid rgba(255,255,255,.95);
-    box-shadow: 0 22px 60px rgba(14,116,171,.16), inset 0 0 0 1px rgba(186,226,245,.85),
-                inset 0 -18px 40px rgba(14,165,233,.07);
-    display: flex; align-items: center; justify-content: center; padding: 28px;
+    box-shadow: 0 18px 48px rgba(14,116,171,.14), inset 0 0 0 1px rgba(186,226,245,.85),
+                inset 0 -14px 32px rgba(14,165,233,.06);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
   }
-  .auth-inner { width: min(360px, 84%); }
-  .auth-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 4px; }
+  .auth-inner { width: 280px; }
+  .auth-brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 2px; }
   .auth-logo {
-    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); font-size: 22px; line-height: 1;
+    width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); font-size: 17px; line-height: 1;
     box-shadow: 0 6px 14px rgba(2,132,199,.24), 0 0 0 3px rgba(125,211,252,.35);
     animation: logoGlow 2.6s ease-in-out infinite;
   }
@@ -225,21 +248,21 @@
     0%, 100% { box-shadow: 0 6px 14px rgba(2,132,199,.24), 0 0 0 3px rgba(125,211,252,.30); }
     50%      { box-shadow: 0 6px 18px rgba(2,132,199,.36), 0 0 0 7px rgba(125,211,252,.08); }
   }
-  .auth-brand-name { font-size: 17px; font-weight: 700; color: #0b4d6b; letter-spacing: -.01em; }
-  .auth-title { font-size: 22px; font-weight: 700; margin: 10px 0 3px; text-align: center; color: #0b4d6b; }
-  .auth-sub { font-size: 12px; color: var(--muted); text-align: center; margin: 0 0 14px; }
-  .auth-tabs { display: flex; background: #e6f5fd; border: 1px solid #c9e9f8; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .auth-brand-name { font-size: 13px; font-weight: 700; color: #0b4d6b; letter-spacing: -.01em; }
+  .auth-title { font-size: 19px; font-weight: 700; margin: 6px 0 2px; text-align: center; color: #0b4d6b; }
+  .auth-sub { font-size: 11px; color: var(--muted); text-align: center; margin: 0 0 9px; }
+  .auth-tabs { display: flex; background: #e6f5fd; border: 1px solid #c9e9f8; border-radius: 10px; padding: 3px; margin-bottom: 9px; }
   .auth-tab {
-    flex: 1; border: none; background: transparent; color: #4d87a4; font-size: 13px; font-weight: 600;
-    padding: 8px 0; border-radius: 9px; cursor: pointer; transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+    flex: 1; border: none; background: transparent; color: #4d87a4; font-size: 12px; font-weight: 600;
+    padding: 6px 0; border-radius: 8px; cursor: pointer; transition: background .2s ease, color .2s ease, box-shadow .2s ease;
   }
   .auth-tab:hover { background: transparent; border: none; }
   .auth-tab.active { background: #ffffff; color: #0284c7; box-shadow: 0 2px 8px rgba(2,132,199,.14); }
-  .auth-field { margin-bottom: 10px; }
-  .auth-field label { display: block; font-size: 12px; font-weight: 600; color: #1e5c76; margin-bottom: 4px; }
+  .auth-field { margin-bottom: 5px; }
+  .auth-field label { display: block; font-size: 11px; font-weight: 600; color: #1e5c76; margin-bottom: 3px; }
   .auth-input-wrap { position: relative; }
   .auth-input {
-    width: 100%; font-size: 13px; padding: 10px 13px; border-radius: 10px;
+    width: 100%; font-size: 12px; padding: 8px 11px; border-radius: 8px;
     border: 1px solid #bae2f5; background: #f7fcff; color: var(--text); outline: none;
     transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
   }
@@ -252,28 +275,27 @@
     font-size: 14px; color: #5c8ea6; cursor: pointer; padding: 0;
   }
   .auth-eye:hover { background: #e6f5fd; border: none; }
-  .auth-options { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 2px 0 12px; }
-  .auth-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #1e5c76; }
+  .auth-options { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 1px 0 9px; }
+  .auth-options label { display: flex; align-items: center; gap: 5px; cursor: pointer; color: #1e5c76; }
   .auth-options input { width: auto; margin: 0; }
-  .auth-msg { display: none; font-size: 12px; padding: 8px 11px; border-radius: 9px; margin-bottom: 10px; line-height: 1.45; }
+  .auth-msg { display: none; font-size: 11px; padding: 7px 10px; border-radius: 8px; margin-bottom: 8px; line-height: 1.4; }
   .auth-msg.show { display: block; }
   .auth-msg.err { color: #b02a47; background: #fff1f4; border: 1px solid #f6c2cd; }
   .auth-msg.ok { color: #0b8f7b; background: #eafaf6; border: 1px solid #a8e6d9; }
   .auth-submit {
-    width: 100%; border: none; border-radius: 11px; padding: 11px 16px; font-size: 14px; font-weight: 600; color: #fff;
+    width: 100%; border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; color: #fff;
     background: linear-gradient(90deg, #0ea5e9 0%, #0284c7 100%);
     box-shadow: 0 8px 20px rgba(2,132,199,.26); cursor: pointer;
     transition: transform .18s ease, box-shadow .18s ease;
   }
   .auth-submit:hover:not(:disabled) { transform: translateY(-1px); background: linear-gradient(90deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 12px 24px rgba(2,132,199,.34); border: none; }
   .auth-submit:disabled { opacity: .65; cursor: not-allowed; transform: none; }
-  .auth-switch { text-align: center; font-size: 12px; color: var(--muted); margin: 12px 0 0; }
+  .auth-switch { text-align: center; font-size: 11px; color: var(--muted); margin: 9px 0 0; }
   .auth-switch a { color: #0277b5; font-weight: 600; text-decoration: none; cursor: pointer; }
   .auth-switch a:hover { text-decoration: underline; }
-  .auth-note { font-size: 10.5px; color: #83aec3; text-align: center; margin: 10px 0 0; line-height: 1.45; }
-  @media (max-height: 680px), (max-width: 520px) {
-    .auth-stage { width: min(94vw, 620px); }
-    .auth-note { display: none; }
+  .auth-note {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    width: 92%; text-align: center; font-size: 10px; color: #83aec3; margin: 0; line-height: 1.4;
   }
   .user-box { display: flex; align-items: center; gap: 8px; }
   .user-chip {
@@ -326,8 +348,11 @@
 
 <div class="auth-view" id="authView" aria-hidden="true">
   <button class="auth-back" id="authBack" type="button">← 返回封面</button>
+  <div class="auth-scaler">
   <div class="auth-stage">
     <div class="auth-ring glow" aria-hidden="true"></div>
+    <div class="auth-ring dash" aria-hidden="true"></div>
+    <div class="auth-ring base" aria-hidden="true"></div>
     <div class="auth-ring" aria-hidden="true"></div>
     <div class="auth-card">
     <div class="auth-inner">
@@ -370,10 +395,11 @@
       <button class="auth-submit" id="authSubmit" type="submit">登录并进入 →</button>
     </form>
     <p class="auth-switch" id="authSwitch">还没有账号？<a id="authSwitchLink" href="javascript:void(0)">立即注册</a></p>
-    <p class="auth-note">账号信息仅保存在当前浏览器本地，用于演示注册登录流程，不连接服务器、不上传摄像头画面。</p>
     </div>
     </div>
   </div>
+  </div>
+  <p class="auth-note">账号仅保存在当前浏览器本地，不连接服务器、不上传摄像头画面</p>
 </div>
 
 <div class="wrap">
@@ -1231,6 +1257,12 @@ $("authForm").onsubmit = async e => {
     setTimeout(() => { $("authSubmit").disabled = false; enterHome(); }, 320);
   }
 };
+function fitAuth() {
+  const scale = Math.max(0.5, Math.min(1, (window.innerWidth - 32) / 548, (window.innerHeight - 88) / 548));
+  document.documentElement.style.setProperty("--auth-scale", scale.toFixed(3));
+}
+fitAuth();
+window.addEventListener("resize", fitAuth);
 renderUserBox();
 
 navigator.mediaDevices.addEventListener("devicechange", () => { listCameras().catch(() => {}); });
