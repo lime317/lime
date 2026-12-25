@@ -114,29 +114,6 @@
   .btn-mini { font-size: 11px; padding: 5px 10px; border-radius: 7px; background: #ffffff; border: 1px solid #bae2f5; color: #0277b5; }
   .btn-mini:hover:not(:disabled) { background: #e6f5fd; border-color: #56bee8; }
 
-  /* 表情挑战小游戏 */
-  .game-panel {
-    margin-top: 16px; background: rgba(255,255,255,.92); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  }
-  .game-info { flex: 1; min-width: 220px; }
-  .game-title { font-size: 15px; font-weight: 600; margin: 0 0 3px; color: #0b4d6b; }
-  .game-sub { font-size: 12px; color: var(--muted); margin: 0; }
-  .game-target { display: flex; align-items: center; gap: 10px; background: #e6f5fd; border: 1px solid #bae2f5; border-radius: 12px; padding: 8px 14px; }
-  .game-target .big { font-size: 30px; line-height: 1; }
-  .game-target .t-label { font-size: 11px; color: var(--muted); }
-  .game-target .t-name { font-size: 15px; font-weight: 700; color: #0b4d6b; }
-  .game-stats { display: flex; gap: 12px; font-size: 12px; color: #0f5e80; }
-  .game-stats b { font-size: 15px; color: #0284c7; }
-  .game-btn {
-    background: linear-gradient(90deg, #0ea5e9 0%, #0284c7 100%); border: none; color: #fff;
-    border-radius: 999px; padding: 10px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
-    box-shadow: 0 6px 16px rgba(2,132,199,.24); transition: transform .18s ease, box-shadow .18s ease;
-  }
-  .game-btn:hover:not(:disabled) { transform: translateY(-1px); background: linear-gradient(90deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 10px 20px rgba(2,132,199,.30); border: none; }
-  .game-btn:disabled { opacity: .55; cursor: not-allowed; }
-
   /* 封面与堆叠表情圆球 */
   .cover {
     position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
@@ -528,23 +505,6 @@
     </div>
   </div>
 
-  <section class="game-panel" id="gamePanel">
-    <div class="game-info">
-      <p class="game-title">😊 表情挑战 · 做出指定表情</p>
-      <p class="game-sub" id="gameSub">开启摄像头后开始，共 5 题、每题 20 秒，由本地模型实时判定是否命中。</p>
-    </div>
-    <div class="game-target" id="gameTarget" style="display:none;">
-      <span class="big" id="gameEmoji">🙂</span>
-      <div><div class="t-label">请做出这个表情</div><div class="t-name" id="gameName">平静</div></div>
-    </div>
-    <div class="game-stats" id="gameStats" style="display:none;">
-      <span>进度 <b id="gameRound">0/5</b></span>
-      <span>命中 <b id="gameScore">0</b></span>
-      <span>剩余 <b id="gameTime">20s</b></span>
-    </div>
-    <button class="game-btn" id="btnGame" type="button">开始挑战</button>
-  </section>
-
   <details class="advanced">
     <summary>深度分析设置（可选，需要自己电脑上运行 Ollama）</summary>
     <div class="adv-row">
@@ -893,7 +853,6 @@ function loop() {
           const top = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
           const picked = recent.slice().reverse().find(x => x.en === top) || m;
           showResult(picked);
-          gameOnResult(picked);
           const t = Date.now();
           if (picked.zh !== lastMood || t - lastMoodTime > 15000) {
             addHistory(picked, "实时识别"); lastMood = picked.zh; lastMoodTime = t;
@@ -913,78 +872,6 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-/* 表情挑战小游戏 */
-const GAME_TOTAL = 5, GAME_SECONDS = 20;
-let game = { active: false, target: null, round: 1, score: 0, deadline: 0, timer: null, prev: "" };
-function gameUpdateStats() {
-  $("gameRound").textContent = game.round + "/" + GAME_TOTAL;
-  $("gameScore").textContent = String(game.score);
-  $("gameTime").textContent = Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000)) + "s";
-}
-function gameStopTimer() { if (game.timer) { clearInterval(game.timer); game.timer = null; } }
-function gameNext() {
-  if (game.round > GAME_TOTAL) { gameFinish(); return; }
-  const pool = MOOD.filter(m => m.zh !== game.prev);
-  const target = pool[Math.floor(Math.random() * pool.length)];
-  game.target = target;
-  game.deadline = Date.now() + GAME_SECONDS * 1000;
-  $("gameEmoji").textContent = target.emoji;
-  $("gameName").textContent = target.zh;
-  $("gameTarget").style.display = "flex";
-  $("gameStats").style.display = "flex";
-  $("btnGame").textContent = "放弃挑战";
-  $("gameSub").textContent = "第 " + game.round + " 题：请做出「" + target.zh + "」表情，命中即得 1 分。";
-  gameUpdateStats();
-  gameStopTimer();
-  game.timer = setInterval(() => {
-    if (!game.active) { gameStopTimer(); return; }
-    const left = Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000));
-    $("gameTime").textContent = left + "s";
-    if (Date.now() >= game.deadline) {
-      game.prev = game.target.zh;
-      game.round++;
-      gameNext();
-    }
-  }, 200);
-}
-function gameOnResult(picked) {
-  if (!game.active || !game.target) return;
-  if (picked.zh === game.target.zh && picked.conf >= 50) {
-    game.score++;
-    game.round++;
-    game.prev = game.target.zh;
-    $("gameSub").textContent = "命中「" + picked.zh + "」！+1 分，进入下一题…";
-    gameNext();
-  }
-}
-function gameFinish() {
-  game.active = false; game.target = null; gameStopTimer();
-  $("gameTarget").style.display = "none";
-  $("gameStats").style.display = "none";
-  $("btnGame").textContent = "再来一局";
-  const pct = Math.round(game.score / GAME_TOTAL * 100);
-  const comment = pct >= 80 ? "表情控制力很强！" : pct >= 40 ? "表现不错，再练一局？" : "多做几次表情，模型会更懂你。";
-  $("gameSub").textContent = "挑战结束：" + GAME_TOTAL + " 题命中 " + game.score + " 题（" + pct + "%）。" + comment;
-}
-async function startChallenge() {
-  if (!landmarker || !emotionSession) { $("gameSub").textContent = "引擎尚未就绪，请稍候再试。"; return; }
-  if (!running) {
-    $("gameSub").textContent = "正在开启摄像头…";
-    await startCamera();
-    if (!running) { $("gameSub").textContent = "请先开启摄像头并授权，再开始挑战。"; return; }
-  }
-  if (!$("autoCheck").checked) $("autoCheck").checked = true;
-  game.active = true; game.round = 1; game.score = 0; game.prev = "";
-  gameNext();
-}
-$("btnGame").onclick = () => {
-  if (game.active) {
-    game.active = false; game.target = null; gameStopTimer();
-    $("gameTarget").style.display = "none"; $("gameStats").style.display = "none";
-    $("btnGame").textContent = "开始挑战";
-    $("gameSub").textContent = "已放弃本局，可随时重新开始。";
-  } else startChallenge();
-};
 $("btnExport").onclick = exportRecordsCsv;
 $("btnClear").onclick = clearRecords;
 window.addEventListener("resize", drawTrend);
@@ -1423,12 +1310,6 @@ function renderUserBox() {
     $("btnLogout").onclick = () => {
       clearSession();
       stopCamera();
-      if (game.active) {
-        game.active = false; game.target = null; gameStopTimer();
-        $("gameTarget").style.display = "none"; $("gameStats").style.display = "none";
-        $("btnGame").textContent = "开始挑战";
-        $("gameSub").textContent = "开启摄像头后开始，共 5 题、每题 20 秒，由本地模型实时判定是否命中。";
-      }
       $("video").style.display = "none";
       $("stageMsg").classList.remove("hidden");
       $("camStatus").textContent = "未开启";
