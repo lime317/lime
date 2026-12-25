@@ -143,6 +143,10 @@
     0%   { box-shadow: 0 0 0 2px rgba(56,189,248,.75), 0 0 14px 4px rgba(56,189,248,.35); }
     100% { box-shadow: 0 0 0 22px rgba(56,189,248,0), 0 0 26px 14px rgba(56,189,248,0); }
   }
+  .ball.burst {
+    box-shadow: 0 0 0 8px rgba(253,224,71,.55), 0 0 42px 14px rgba(56,189,248,.55),
+                0 18px 34px rgba(2,132,199,.3), inset 0 -7px 14px rgba(2,132,199,.14);
+  }
   .cover-kicker, .cover-title, .cover-sub, .cover-foot { pointer-events: none; }
   .cover-enter, .cover-reset { position: relative; z-index: 5; }
   .cover-enter {
@@ -186,7 +190,7 @@
     <span class="ball" data-x="320" data-y="152" data-size="80" style="width:80px;height:80px;font-size:38px;z-index:3;">😮</span>
   </div>
   <button class="cover-enter" id="coverEnter">进入首页 →</button>
-  <p class="cover-foot">拖动小球可以甩出去 · 打开摄像头即可实时识别，画面只在本地处理<button class="cover-reset" id="coverReset" type="button">↺ 重新堆叠</button></p>
+  <p class="cover-foot">拖动小球可以甩出去 · 双击小球放礼花 · 打开摄像头即可实时识别，画面只在本地处理<button class="cover-reset" id="coverReset" type="button">↺ 重新堆叠</button></p>
 </div>
 <div class="wrap">
   <header>
@@ -616,6 +620,30 @@ $("btnAnalyze").onclick = async () => {
            1.8 + Math.random() * 3.5, .3 + Math.random() * .45);
     }
   }
+  /* 双击礼花：彩色纸屑 + 冲击波圆环 */
+  const CONFETTI = ["#ff6b9d", "#ffd166", "#38bdf8", "#a78bfa", "#4ade80", "#fb923c", "#f472b6", "#fde047", "#22d3ee"];
+  const confetti = [], rings = [];
+  function spawnConfetti(x, y, r) {
+    for (let i = 0; i < 54; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 3 + Math.random() * 9.5;
+      const life = .9 + Math.random() * .9;
+      confetti.push({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3.4,
+        w: 4 + Math.random() * 5, h: 6 + Math.random() * 7,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .34,
+        color: CONFETTI[(Math.random() * CONFETTI.length) | 0],
+        life, max: life, dot: Math.random() < .28
+      });
+    }
+    if (confetti.length > 320) confetti.splice(0, confetti.length - 320);
+    rings.push({ x, y, r: r * .6, life: .5, max: .5 });
+    for (let i = 0; i < 16; i++) {
+      const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5;
+      addP(x + Math.cos(a) * r * .5, y + Math.sin(a) * r * .5,
+           Math.cos(a) * v, Math.sin(a) * v - 1, 2 + Math.random() * 3, .3 + Math.random() * .4);
+    }
+  }
   function drawFx(dt) {
     fctx.clearRect(0, 0, fxW, fxH);
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -632,6 +660,37 @@ $("btnAnalyze").onclick = async () => {
       fctx.beginPath(); fctx.arc(p.x, p.y, r * 2.5, 0, Math.PI * 2); fctx.fill();
       fctx.globalAlpha = a * .9;
       fctx.beginPath(); fctx.arc(p.x, p.y, r, 0, Math.PI * 2); fctx.fill();
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i];
+      g.life -= dt / 60;
+      if (g.life <= 0) { rings.splice(i, 1); continue; }
+      const t = 1 - g.life / g.max;
+      fctx.globalAlpha = (1 - t) * .7;
+      fctx.strokeStyle = "#38bdf8";
+      fctx.lineWidth = 3 * (1 - t) + .5;
+      fctx.beginPath(); fctx.arc(g.x, g.y, g.r + t * 95, 0, Math.PI * 2); fctx.stroke();
+    }
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const c = confetti[i];
+      c.life -= dt / 60;
+      if (c.life <= 0) { confetti.splice(i, 1); continue; }
+      c.x += c.vx * dt; c.y += c.vy * dt;
+      c.vx *= Math.pow(.98, dt); c.vy *= Math.pow(.98, dt);
+      c.vy += .28 * dt;
+      c.rot += c.vr * dt;
+      const a = Math.min(1, c.life / Math.min(.35, c.max));
+      fctx.globalAlpha = a;
+      fctx.fillStyle = c.color;
+      if (c.dot) {
+        fctx.beginPath(); fctx.arc(c.x, c.y, c.w * .55 * a, 0, Math.PI * 2); fctx.fill();
+      } else {
+        fctx.save();
+        fctx.translate(c.x, c.y);
+        fctx.rotate(c.rot);
+        fctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * (.5 + .5 * Math.abs(Math.cos(c.rot))));
+        fctx.restore();
+      }
     }
     fctx.globalAlpha = 1;
   }
@@ -651,18 +710,45 @@ $("btnAnalyze").onclick = async () => {
       b.x = a.left + b.ix + b.r;
       b.y = a.top + b.iy + b.r;
       b.vx = 0; b.vy = 0; b.dragging = false;
-      b.el.classList.remove("dragging");
+      b.el.classList.remove("dragging", "burst");
       b.el.style.zIndex = b.z;
     });
-    particles.length = 0;
+    particles.length = 0; confetti.length = 0; rings.length = 0;
     fctx.clearRect(0, 0, fxW, fxH);
   }
   placeInitial();
+
+  let lastTap = { b: null, t: 0, x: 0, y: 0 };
+  function burstBall(b) {
+    spawnConfetti(b.x, b.y, b.r);
+    b.vx = (Math.random() - .5) * 8;
+    b.vy = -11 - Math.random() * 3;
+    for (const o of balls) {
+      if (o === b) continue;
+      const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy);
+      if (d < 165 && d > 1) {
+        const f = (1 - d / 165) * 7.5;
+        o.vx += dx / d * f;
+        o.vy += dy / d * f - 1.5;
+      }
+    }
+    b.el.classList.add("burst");
+    clearTimeout(b.burstTimer);
+    b.burstTimer = setTimeout(() => b.el.classList.remove("burst"), 340);
+  }
 
   balls.forEach(b => {
     const el = b.el;
     el.addEventListener("pointerdown", e => {
       e.preventDefault();
+      const now = performance.now();
+      if (lastTap.b === b && now - lastTap.t < 340 &&
+          Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 22) {
+        lastTap.t = 0;
+        burstBall(b);
+        return;
+      }
+      lastTap = { b, t: now, x: e.clientX, y: e.clientY };
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
       b.dragging = true;
       b.holdStart = performance.now();
