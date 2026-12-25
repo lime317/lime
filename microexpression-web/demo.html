@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微表情 · 心情识别助手 — 在线演示</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root {
+    --bg: #0e1119;
+    --surface: #151b26;
+    --surface-2: #1b2331;
+    --border: #2a3446;
+    --text: #e6e9f0;
+    --muted: #8fa0bb;
+    --accent: #2c62ff;
+    --accent-hover: #3d72ff;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 72px; }
+  header { margin-bottom: 32px; }
+  .kicker {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: #86a8ff;
+    background: rgba(44, 98, 255, .14);
+    border: 1px solid rgba(44, 98, 255, .3);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 32px; font-weight: 600; margin: 0 0 10px; letter-spacing: -.02em; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 720px; margin: 0 0 16px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 12px; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px;
+  }
+  h2 { font-size: 19px; font-weight: 600; margin: 44px 0 16px; }
+  .hint { font-size: 13px; color: var(--muted); margin: -8px 0 16px; }
+
+  /* 模拟程序界面 */
+  .app {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .app-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+  .app-body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; padding: 16px; }
+  @media (max-width: 780px) { .app-body { grid-template-columns: 1fr; } }
+
+  .camera-box {
+    position: relative; height: 340px; border-radius: 10px;
+    background: radial-gradient(circle at 50% 42%, #243249 0%, #101622 72%);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .face-svg { width: 180px; height: 180px; opacity: .9; }
+  .face-rect {
+    position: absolute; left: 50%; top: 50%;
+    width: 172px; height: 206px; transform: translate(-50%, -50%);
+    border: 2px solid #3ae374; border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .face-rect::after {
+    content: "FACE  98%";
+    position: absolute; top: -24px; left: -2px;
+    background: #3ae374; color: #0e1119;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 7px; border-radius: 4px;
+  }
+  .cam-overlay {
+    position: absolute; left: 12px; bottom: 10px;
+    font-size: 12px; color: #b9c7de; font-family: ui-monospace, Consolas, monospace;
+  }
+  .cam-badge {
+    position: absolute; right: 10px; top: 10px;
+    font-size: 11px; color: var(--muted);
+    background: rgba(14,17,25,.72); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .cam-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 12px; font-size: 12px; color: var(--muted);
+  }
+  select, button {
+    font: inherit; font-size: 12px; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: #4d6bb5; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .status { margin-left: auto; color: #3ae374; }
+
+  .right { display: flex; flex-direction: column; gap: 12px; }
+  .panel {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .result { display: flex; align-items: center; gap: 14px; }
+  .emoji {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; line-height: 1;
+  }
+  .mood { font-size: 20px; font-weight: 600; margin: 0; }
+  .conf { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .detail { font-size: 13px; color: var(--muted); margin: 12px 0 0; min-height: 38px; }
+  .group-title { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .btn-primary {
+    width: 100%; background: var(--accent); border-color: var(--accent);
+    color: #fff; font-weight: 500; padding: 9px 12px; font-size: 13px;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .auto-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .auto-row label { display: flex; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
+  .auto-row input[type="number"] { width: 58px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 5px 6px; font-size: 12px; }
+  .history { flex: 1; min-height: 130px; max-height: 190px; overflow-y: auto; font-size: 12px; }
+  .history-title { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .h-item { padding: 7px 0; border-bottom: 1px solid rgba(42,52,70,.6); color: #c9d3e4; }
+  .h-item:last-child { border-bottom: none; }
+  .h-time { color: #6f81a0; font-family: ui-monospace, Consolas, monospace; margin-right: 6px; }
+  .h-detail { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  /* 卡片区 */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 5px; margin-bottom: 10px; }
+  .badge.blue { background: rgba(44,98,255,.16); color: #86a8ff; }
+  .badge.amber { background: rgba(255,176,32,.14); color: #ffc266; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .metric .v { font-size: 24px; font-weight: 600; line-height: 1.2; }
+  .metric .l { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  ol.steps { padding-left: 20px; margin: 0; font-size: 14px; color: #c9d3e4; }
+  ol.steps li { margin-bottom: 10px; }
+  code {
+    font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 2px 6px; border-radius: 5px; color: #b8ccff;
+  }
+  .note {
+    margin-top: 28px; font-size: 12px; color: var(--muted);
+    border-top: 1px solid var(--border); padding-top: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="kicker">本地运行 · 在线交互演示</span>
+    <h1>微表情 · 心情识别助手</h1>
+    <p class="sub">摄像头实时检测人脸，双引擎分析表情：本地模型毫秒级连续识别，Ollama 视觉大模型按需深度解读。全部推理在本机完成，画面不上传云端。</p>
+    <div class="tags">
+      <span class="tag">Python 3.12 + PyQt5</span>
+      <span class="tag">YuNet / MediaPipe</span>
+      <span class="tag">HSEmotion ONNX</span>
+      <span class="tag">Ollama qwen2.5vl:7b</span>
+      <span class="tag">Windows</span>
+    </div>
+  </header>
+
+  <h2>界面体验</h2>
+  <p class="hint">下面是程序界面的交互示意：点「深度分析」、切换「实时识别」或修改刷新秒数，观察结果卡片与历史记录的变化。此处使用预设演示数据。</p>
+
+  <div class="app">
+    <div class="app-bar">
+      <span class="dot"></span><span class="dot y"></span><span class="dot g"></span>
+      <span style="margin-left:8px;">微表情 - 心情识别助手</span>
+      <span style="margin-left:auto;">界面示意 · 演示数据</span>
+    </div>
+    <div class="app-body">
+      <div>
+        <div class="camera-box" id="camBox">
+          <svg class="face-svg" viewBox="0 0 180 180" aria-hidden="true">
+            <ellipse cx="90" cy="92" rx="55" ry="68" fill="#d9b79c" stroke="#b58d72" stroke-width="2"/>
+            <path d="M36 76 C38 34, 142 34, 144 76 C132 58, 116 52, 90 52 C64 52, 48 58, 36 76 Z" fill="#2b2626"/>
+            <ellipse cx="68" cy="88" rx="6" ry="7" fill="#252224"/>
+            <ellipse cx="112" cy="88" rx="6" ry="7" fill="#252224"/>
+            <path d="M76 124 Q90 134 104 124" fill="none" stroke="#8c584a" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <div class="face-rect"></div>
+          <div class="cam-badge">界面示意</div>
+          <div class="cam-overlay" id="camOverlay">FPS: 30 · 检测到 1 张人脸</div>
+        </div>
+        <div class="cam-row">
+          <span>摄像头:</span>
+          <select id="camSelect">
+            <option value="0">设备 0 (集成摄像头)</option>
+            <option value="1">设备 1 (外接摄像头)</option>
+          </select>
+          <button id="btnRefresh">刷新设备</button>
+          <button id="btnSwitch">切换</button>
+          <span class="status" id="camStatus">就绪</span>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="panel">
+          <div class="result">
+            <div class="emoji" id="emoji">🙂</div>
+            <div>
+              <p class="mood" id="mood">等待分析</p>
+              <p class="conf" id="conf">置信度: --</p>
+            </div>
+          </div>
+          <p class="detail" id="detail">点击下方「深度分析」或保持「实时识别」开启开始体验。</p>
+        </div>
+
+        <div class="panel">
+          <p class="group-title">分析控制</p>
+          <button class="btn-primary" id="btnAnalyze">深度分析</button>
+          <div class="auto-row">
+            <label><input type="checkbox" id="autoCheck" checked> 实时识别</label>
+            <span>刷新</span>
+            <input type="number" id="interval" value="2" min="1" max="60">
+            <span>秒</span>
+          </div>
+        </div>
+
+        <div class="panel history">
+          <p class="history-title">分析历史</p>
+          <div id="historyBox">
+            <div class="h-item" style="color:var(--muted);">尚无记录，点击按钮开始。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>两条分析链路</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="badge blue">自动 · 毫秒级</span>
+      <h3>实时识别</h3>
+      <p>走本地 HSEmotion ONNX 表情模型，每 1–60 秒刷新一次心情、emoji 与置信度，5 帧平滑投票减少抖动。不依赖 Ollama，可连续常开。</p>
+    </div>
+    <div class="card">
+      <span class="badge amber">手动 · 约 30 秒</span>
+      <h3>深度分析</h3>
+      <p>YuNet 检测并裁剪最大人脸，统一缩放到 384×384 后交给本地 Ollama 的 qwen2.5vl:7b 视觉模型，输出更细致的文字观察与心情判断。</p>
+    </div>
+  </div>
+
+  <h2>本机实测数据</h2>
+  <div class="metrics">
+    <div class="metric"><div class="v">30 秒</div><div class="l">深度分析单次耗时（CPU）</div></div>
+    <div class="metric"><div class="v">~10 ms</div><div class="l">本地表情模型单次推理</div></div>
+    <div class="metric"><div class="v">6.0 GB</div><div class="l">视觉模型体积（全本地存储）</div></div>
+    <div class="metric"><div class="v">4.0 MB</div><div class="l">程序源码与人脸模型合计</div></div>
+  </div>
+
+  <h2>如何在自己的电脑上运行</h2>
+  <ol class="steps">
+    <li>准备 Windows 10/11 与摄像头；建议内存 ≥16 GB、可用磁盘约 7 GB。</li>
+    <li>安装 Python 3.12 与 <code>Ollama</code>，并设置 <code>OLLAMA_MODELS</code> 指向模型目录。</li>
+    <li>拉取视觉模型：<code>ollama pull qwen2.5vl:7b</code>。</li>
+    <li>在项目目录创建虚拟环境并安装 <code>requirements.txt</code> 依赖，补齐 HSEmotion 权重。</li>
+    <li>双击 <code>run.bat</code> 启动；若内存紧张，可将 <code>main.py</code> 中的模型改为 <code>qwen2.5vl:3b</code>。</li>
+  </ol>
+
+  <p class="note">说明：本页为可交互的界面与流程演示，摄像头画面与识别结果均为示意/预设数据，不代表真实识别能力。程序本体为本地桌面应用，需在上述环境中运行。模型与第三方权重的许可条款请在商用或对外分发前自行核对。</p>
+</div>
+
+<script>
+const MOODS = [
+  { mood: "开心", emoji: "😄", conf: 91, color: "#3ae374", detail: "嘴角明显上扬，眼周放松，整体呈现愉悦状态。" },
+  { mood: "平静", emoji: "🙂", conf: 88, color: "#5ac8fa", detail: "面部肌肉自然放松，无明显情绪起伏，状态稳定。" },
+  { mood: "专注", emoji: "🧐", conf: 84, color: "#ffc266", detail: "眉心略微收紧，视线集中，注意力处于较高水平。" },
+  { mood: "惊讶", emoji: "😮", conf: 79, color: "#a29bfe", detail: "眉部上抬、眼部张开，出现短时惊讶反应。" },
+  { mood: "放松", emoji: "😌", conf: 86, color: "#3ae374", detail: "眼睑柔和、嘴角微抬，呈现舒适松弛的表情。" }
+];
+const DEEP = [
+  { mood: "开心", emoji: "😄", conf: 94, color: "#3ae374", detail: "观察到嘴角上扬与脸颊轻微隆起，属于自然微笑；眼神柔和，整体情绪积极，置信度较高。" },
+  { mood: "专注", emoji: "🧐", conf: 87, color: "#ffc266", detail: "眉头轻微内收、目光稳定聚焦于镜头前方，未出现明显疲惫或分心特征，判断为专注状态。" },
+  { mood: "平静", emoji: "🙂", conf: 90, color: "#5ac8fa", detail: "五官分布均衡，无显著性变化，表情中性偏温和，符合平静放松的观察结论。" }
+];
+let idx = 0, deepIdx = 0, autoTimer = null, busy = false, firstEntry = true;
+const $ = id => document.getElementById(id);
+function ts() { return new Date().toTimeString().slice(0, 8); }
+function render(m, writeHistory) {
+  $("emoji").textContent = m.emoji;
+  $("mood").textContent = m.mood;
+  $("mood").style.color = m.color;
+  $("conf").textContent = "置信度: " + m.conf + "%";
+  $("detail").textContent = m.detail;
+  if (writeHistory) {
+    if (firstEntry) { $("historyBox").innerHTML = ""; firstEntry = false; }
+    const d = document.createElement("div");
+    d.className = "h-item";
+    d.innerHTML = '<span class="h-time">[' + ts() + ']</span><b style="color:' + m.color + '">' + m.emoji + " " + m.mood + '</b> (' + m.conf + '%)<span class="h-detail">' + m.detail + "</span>";
+    $("historyBox").prepend(d);
+  }
+}
+function restartAuto() {
+  if (autoTimer) clearInterval(autoTimer);
+  if (!$("autoCheck").checked) return;
+  const sec = Math.max(1, Math.min(60, parseInt($("interval").value, 10) || 2));
+  autoTimer = setInterval(() => {
+    if (busy) return;
+    idx = (idx + 1) % MOODS.length;
+    render(MOODS[idx], true);
+  }, sec * 1000);
+}
+$("btnAnalyze").onclick = () => {
+  if (busy) return;
+  busy = true;
+  $("btnAnalyze").disabled = true;
+  $("btnAnalyze").textContent = "深度分析中…";
+  $("mood").textContent = "深度分析中…";
+  $("mood").style.color = "#e6e9f0";
+  $("detail").textContent = "qwen2.5-VL 正在观察你的表情（演示已加速；真实 CPU 推理约 30 秒）";
+  setTimeout(() => {
+    deepIdx = (deepIdx + 1) % DEEP.length;
+    render(DEEP[deepIdx], true);
+    busy = false;
+    $("btnAnalyze").disabled = false;
+    $("btnAnalyze").textContent = "深度分析";
+  }, 2200);
+};
+$("autoCheck").onchange = () => {
+  if ($("autoCheck").checked) restartAuto();
+  else {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = null;
+    $("mood").textContent = "实时识别已关闭";
+    $("mood").style.color = "#e6e9f0";
+    $("conf").textContent = "置信度: --";
+    $("detail").textContent = "勾选「实时识别」恢复连续识别，或点击「深度分析」手动触发。";
+  }
+};
+$("interval").onchange = restartAuto;
+$("btnRefresh").onclick = () => { $("camStatus").textContent = "已刷新设备"; };
+$("btnSwitch").onclick = () => {
+  const s = $("camSelect");
+  s.value = s.value === "0" ? "1" : "0";
+  $("camStatus").textContent = "已切换至设备 " + s.value;
+  $("camOverlay").textContent = "设备 " + s.value + " · FPS: 30 · 检测到 1 张人脸";
+};
+$("camSelect").onchange = () => {
+  $("camStatus").textContent = "已切换至设备 " + $("camSelect").value;
+};
+restartAuto();
+</script>
+</body>
+</html>
